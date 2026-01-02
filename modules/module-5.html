@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 5: Building MVC from Scratch - PHP Excellence Course</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body data-module="module-5">
+    <header class="header">
+        <div class="header-content">
+            <a href="../index.html" class="logo"><div class="logo-icon">PHP</div><span>PHP Excellence</span></a>
+            <nav class="header-nav">
+                <a href="../index.html" class="nav-link">Course</a>
+                <a href="../cheatsheets/oop.html" class="nav-link">Cheatsheets</a>
+                <button class="theme-toggle" aria-label="Toggle theme">
+                    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <section class="module-header">
+        <div class="module-header-content">
+            <div class="breadcrumb"><a href="../index.html">Course</a><span>/</span><span>Module 5</span></div>
+            <h1>Building MVC from Scratch</h1>
+            <div class="module-meta"><span>5 Lessons</span><span>Advanced</span></div>
+        </div>
+    </section>
+
+    <div class="module-content">
+        <div class="learning-objectives">
+            <h3>Learning Objectives</h3>
+            <ul>
+                <li>Set up a proper MVC project structure</li>
+                <li>Build a flexible routing system</li>
+                <li>Create Request and Response objects</li>
+                <li>Implement a view rendering system</li>
+                <li>Wire everything together with a front controller</li>
+            </ul>
+        </div>
+
+        <!-- Lesson 5.1 -->
+        <div class="lesson" id="lesson-1">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-5" data-lesson="lesson-1"></div>
+                <h2>Lesson 5.1: Project Structure</h2>
+            </div>
+            <div class="lesson-content">
+                <h3>Directory Layout</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">BASH</span></div>
+                    <pre class="language-php><code class="language-bash">project/
+├── public/
+│   └── index.php           # Front controller (ONLY public file)
+├── src/
+│   ├── Controller/
+│   │   └── HomeController.php
+│   ├── Model/
+│   │   ├── Entity/
+│   │   ├── Repository/
+│   │   └── Service/
+│   └── Core/
+│       ├── Router.php
+│       ├── Request.php
+│       ├── Response.php
+│       └── View.php
+├── views/
+│   ├── layouts/
+│   │   └── main.php
+│   └── home/
+│       └── index.php
+├── config/
+│   └── routes.php
+├── tests/
+├── vendor/
+├── composer.json
+└── .htaccess</code></pre>
+                </div>
+
+                <h3>Composer Autoloading (PSR-4)</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">JSON</span></div>
+                    <pre class="language-php><code class="language-json">{
+    "name": "myapp/mvc-project",
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    },
+    "require": {
+        "php": ">=8.1"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.0"
+    }
+}</code></pre>
+                </div>
+
+                <h3>Apache .htaccess</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">APACHE</span></div>
+                    <pre class="language-php><code class="language-bash"># Redirect all requests to public/index.php
+RewriteEngine On
+RewriteBase /
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ public/index.php [L,QSA]</code></pre>
+                </div>
+
+                <div class="info-box tip">
+                    <div class="info-box-title">Security: Only public/ is Web-Accessible</div>
+                    <p>Configure your web server so only the <code>public/</code> folder is accessible from the web. This prevents direct access to config files, source code, and other sensitive files.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 5.2 -->
+        <div class="lesson" id="lesson-2">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-5" data-lesson="lesson-2"></div>
+                <h2>Lesson 5.2: The Router</h2>
+            </div>
+            <div class="lesson-content">
+                <p>The router maps URLs to controller actions. It parses the URL, matches it against defined routes, and calls the appropriate controller method.</p>
+
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">&lt;?php
+// src/Core/Router.php
+namespace App\Core;
+
+class Router {
+    private array $routes = [];
+
+    public function get(string $path, array $handler): self {
+        return $this->addRoute('GET', $path, $handler);
+    }
+
+    public function post(string $path, array $handler): self {
+        return $this->addRoute('POST', $path, $handler);
+    }
+
+    public function put(string $path, array $handler): self {
+        return $this->addRoute('PUT', $path, $handler);
+    }
+
+    public function delete(string $path, array $handler): self {
+        return $this->addRoute('DELETE', $path, $handler);
+    }
+
+    private function addRoute(string $method, string $path, array $handler): self {
+        // Convert route parameters to regex
+        // /products/{id} becomes /products/(?P<id>[^/]+)
+        $pattern = preg_replace('/\{(\w+)\}/', '(?P<$1>[^/]+)', $path);
+        $pattern = "#^{$pattern}$#";
+
+        $this->routes[] = [
+            'method' => $method,
+            'pattern' => $pattern,
+            'controller' => $handler[0],
+            'action' => $handler[1]
+        ];
+
+        return $this;
+    }
+
+    public function dispatch(Request $request): Response {
+        $method = $request->getMethod();
+        $path = $request->getPath();
+
+        foreach ($this->routes as $route) {
+            if ($route['method'] !== $method) {
+                continue;
+            }
+
+            if (preg_match($route['pattern'], $path, $matches)) {
+                // Extract named parameters
+                $params = array_filter($matches, 'is_string', ARRAY_FILTER_USE_KEY);
+
+                return $this->callAction(
+                    $route['controller'],
+                    $route['action'],
+                    $params,
+                    $request
+                );
+            }
+        }
+
+        return new Response('404 Not Found', 404);
+    }
+
+    private function callAction(
+        string $controller,
+        string $action,
+        array $params,
+        Request $request
+    ): Response {
+        if (!class_exists($controller)) {
+            throw new \RuntimeException("Controller not found: $controller");
+        }
+
+        $instance = new $controller();
+
+        if (!method_exists($instance, $action)) {
+            throw new \RuntimeException("Action not found: $controller::$action");
+        }
+
+        // Call controller action with params
+        return $instance->$action($request, ...$params);
+    }
+}</code></pre>
+                </div>
+
+                <h3>Defining Routes</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">&lt;?php
+// config/routes.php
+use App\Controller\HomeController;
+use App\Controller\ProductController;
+use App\Controller\UserController;
+
+$router->get('/', [HomeController::class, 'index']);
+$router->get('/about', [HomeController::class, 'about']);
+
+$router->get('/products', [ProductController::class, 'index']);
+$router->get('/products/{id}', [ProductController::class, 'show']);
+$router->post('/products', [ProductController::class, 'store']);
+$router->put('/products/{id}', [ProductController::class, 'update']);
+$router->delete('/products/{id}', [ProductController::class, 'destroy']);
+
+$router->get('/users/{id}', [UserController::class, 'show']);
+$router->post('/users', [UserController::class, 'store']);</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 5.3 -->
+        <div class="lesson" id="lesson-3">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-5" data-lesson="lesson-3"></div>
+                <h2>Lesson 5.3: Request and Response Objects</h2>
+            </div>
+            <div class="lesson-content">
+                <h3>Request Class</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">&lt;?php
+// src/Core/Request.php
+namespace App\Core;
+
+class Request {
+    private string $method;
+    private string $path;
+    private array $query;
+    private array $post;
+    private array $headers;
+    private array $server;
+
+    public function __construct(
+        string $method,
+        string $path,
+        array $query = [],
+        array $post = [],
+        array $headers = [],
+        array $server = []
+    ) {
+        $this->method = strtoupper($method);
+        $this->path = $path;
+        $this->query = $query;
+        $this->post = $post;
+        $this->headers = $headers;
+        $this->server = $server;
+    }
+
+    public static function createFromGlobals(): self {
+        $method = $_SERVER['REQUEST_METHOD'];
+
+        // Handle PUT/DELETE via POST with _method field
+        if ($method === 'POST' && isset($_POST['_method'])) {
+            $method = strtoupper($_POST['_method']);
+        }
+
+        return new self(
+            $method,
+            parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '/',
+            $_GET,
+            $_POST,
+            function_exists('getallheaders') ? getallheaders() : [],
+            $_SERVER
+        );
+    }
+
+    public function getMethod(): string {
+        return $this->method;
+    }
+
+    public function getPath(): string {
+        return $this->path;
+    }
+
+    public function get(string $key, mixed $default = null): mixed {
+        return $this->query[$key] ?? $default;
+    }
+
+    public function post(string $key, mixed $default = null): mixed {
+        return $this->post[$key] ?? $default;
+    }
+
+    public function all(): array {
+        return array_merge($this->query, $this->post);
+    }
+
+    public function header(string $key): ?string {
+        return $this->headers[$key] ?? null;
+    }
+
+    public function isJson(): bool {
+        $contentType = $this->header('Content-Type') ?? '';
+        return str_contains($contentType, 'application/json');
+    }
+}</code></pre>
+                </div>
+
+                <h3>Response Class</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">&lt;?php
+// src/Core/Response.php
+namespace App\Core;
+
+class Response {
+    public function __construct(
+        private string $content = '',
+        private int $status = 200,
+        private array $headers = ['Content-Type' => 'text/html; charset=UTF-8']
+    ) {}
+
+    public function send(): void {
+        http_response_code($this->status);
+
+        foreach ($this->headers as $name => $value) {
+            header("$name: $value");
+        }
+
+        echo $this->content;
+    }
+
+    public static function json(mixed $data, int $status = 200): self {
+        return new self(
+            json_encode($data, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT),
+            $status,
+            ['Content-Type' => 'application/json']
+        );
+    }
+
+    public static function redirect(string $url, int $status = 302): self {
+        return new self('', $status, ['Location' => $url]);
+    }
+
+    public function withHeader(string $name, string $value): self {
+        $new = clone $this;
+        $new->headers[$name] = $value;
+        return $new;
+    }
+
+    public function getStatus(): int {
+        return $this->status;
+    }
+
+    public function getContent(): string {
+        return $this->content;
+    }
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 5.4 -->
+        <div class="lesson" id="lesson-4">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-5" data-lesson="lesson-4"></div>
+                <h2>Lesson 5.4: The View Renderer</h2>
+            </div>
+            <div class="lesson-content">
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">&lt;?php
+// src/Core/View.php
+namespace App\Core;
+
+class View {
+    private string $viewsPath;
+    private ?string $layout = null;
+
+    public function __construct(string $viewsPath, ?string $layout = 'main') {
+        $this->viewsPath = rtrim($viewsPath, '/');
+        $this->layout = $layout;
+    }
+
+    public function render(string $template, array $data = []): string {
+        $templatePath = $this->viewsPath . '/' . $template . '.php';
+
+        if (!file_exists($templatePath)) {
+            throw new \RuntimeException("View not found: $template");
+        }
+
+        // Make data available as variables
+        extract($data);
+
+        // Also make $this->e() available for escaping
+        $e = fn(string $s) => $this->e($s);
+
+        // Capture template output
+        ob_start();
+        require $templatePath;
+        $content = ob_get_clean();
+
+        // Wrap in layout if set
+        if ($this->layout) {
+            $layoutPath = $this->viewsPath . '/layouts/' . $this->layout . '.php';
+
+            if (!file_exists($layoutPath)) {
+                throw new \RuntimeException("Layout not found: {$this->layout}");
+            }
+
+            ob_start();
+            require $layoutPath;
+            $content = ob_get_clean();
+        }
+
+        return $content;
+    }
+
+    public function e(string $value): string {
+        return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+    }
+
+    public function withLayout(?string $layout): self {
+        $new = clone $this;
+        $new->layout = $layout;
+        return $new;
+    }
+}</code></pre>
+                </div>
+
+                <h3>Layout Template</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">&lt;!-- views/layouts/main.php --&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;&lt;?= $title ?? 'My App' ?&gt;&lt;/title&gt;
+    &lt;link rel="stylesheet" href="/css/style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;header&gt;
+        &lt;nav&gt;
+            &lt;a href="/"&gt;Home&lt;/a&gt;
+            &lt;a href="/products"&gt;Products&lt;/a&gt;
+            &lt;a href="/about"&gt;About&lt;/a&gt;
+        &lt;/nav&gt;
+    &lt;/header&gt;
+
+    &lt;main&gt;
+        &lt;?= $content ?&gt;
+    &lt;/main&gt;
+
+    &lt;footer&gt;
+        &lt;p&gt;&amp;copy; &lt;?= date('Y') ?&gt; My App&lt;/p&gt;
+    &lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+                </div>
+
+                <h3>Page Template</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">&lt;!-- views/home/index.php --&gt;
+&lt;h1&gt;Welcome to My App&lt;/h1&gt;
+&lt;p&gt;Hello, &lt;?= $e($username) ?&gt;!&lt;/p&gt;
+
+&lt;?php if (!empty($products)): ?&gt;
+    &lt;h2&gt;Featured Products&lt;/h2&gt;
+    &lt;ul&gt;
+        &lt;?php foreach ($products as $product): ?&gt;
+            &lt;li&gt;&lt;?= $e($product->getName()) ?&gt;&lt;/li&gt;
+        &lt;?php endforeach; ?&gt;
+    &lt;/ul&gt;
+&lt;?php endif; ?&gt;</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 5.5 -->
+        <div class="lesson" id="lesson-5">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-5" data-lesson="lesson-5"></div>
+                <h2>Lesson 5.5: Putting It All Together</h2>
+            </div>
+            <div class="lesson-content">
+                <h3>The Front Controller</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">&lt;?php
+// public/index.php - The ONLY publicly accessible PHP file
+
+declare(strict_types=1);
+
+// Autoload
+require_once __DIR__ . '/../vendor/autoload.php';
+
+use App\Core\Router;
+use App\Core\Request;
+use App\Core\Response;
+
+// Error handling
+set_exception_handler(function (Throwable $e) {
+    error_log($e->getMessage() . "\n" . $e->getTraceAsString());
+
+    http_response_code(500);
+    if (getenv('APP_DEBUG') === 'true') {
+        echo '&lt;h1&gt;Error&lt;/h1&gt;';
+        echo '&lt;p&gt;' . htmlspecialchars($e->getMessage()) . '&lt;/p&gt;';
+        echo '&lt;pre&gt;' . htmlspecialchars($e->getTraceAsString()) . '&lt;/pre&gt;';
+    } else {
+        echo 'Internal Server Error';
+    }
+});
+
+// Bootstrap
+$router = new Router();
+
+// Load routes
+require __DIR__ . '/../config/routes.php';
+
+// Handle request
+$request = Request::createFromGlobals();
+$response = $router->dispatch($request);
+$response->send();</code></pre>
+                </div>
+
+                <h3>Example Controller</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">&lt;?php
+// src/Controller/HomeController.php
+namespace App\Controller;
+
+use App\Core\Request;
+use App\Core\Response;
+use App\Core\View;
+
+class HomeController {
+    private View $view;
+
+    public function __construct() {
+        $this->view = new View(__DIR__ . '/../../views');
+    }
+
+    public function index(Request $request): Response {
+        $html = $this->view->render('home/index', [
+            'title' => 'Welcome',
+            'username' => 'Guest',
+            'products' => []
+        ]);
+
+        return new Response($html);
+    }
+
+    public function about(Request $request): Response {
+        $html = $this->view->render('home/about', [
+            'title' => 'About Us'
+        ]);
+
+        return new Response($html);
+    }
+}</code></pre>
+                </div>
+
+                <div class="info-box tip">
+                    <div class="info-box-title">Next Steps</div>
+                    <p>This is a minimal MVC framework. Production frameworks add: middleware, dependency injection containers, database abstraction, form validation, CSRF protection, and more. But the core concepts remain the same!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz -->
+        <div class="quiz-section">
+            <h3>Module 5 Quiz</h3>
+            <div class="quiz-question">
+                <p>What is the purpose of the front controller pattern?</p>
+                <div class="quiz-options">
+                    <label class="quiz-option" data-correct="true"><input type="radio" name="q1"><span class="quiz-radio"></span><span>Single entry point that handles all requests</span></label>
+                    <label class="quiz-option" data-correct="false"><input type="radio" name="q1"><span class="quiz-radio"></span><span>Display the home page</span></label>
+                    <label class="quiz-option" data-correct="false"><input type="radio" name="q1"><span class="quiz-radio"></span><span>Connect to the database</span></label>
+                </div>
+                <div class="quiz-feedback" data-explanation="The front controller (public/index.php) is the single entry point for all HTTP requests. It bootstraps the application and dispatches requests to the router."></div>
+                <button class="btn btn-primary btn-sm quiz-submit">Check Answer</button>
+            </div>
+        </div>
+
+        <div class="notes-section">
+            <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>Your Notes</h3>
+            <textarea class="notes-textarea" data-module="module-5" placeholder="Take notes for this module..."></textarea>
+            <div class="notes-status"></div>
+        </div>
+
+        <div class="module-nav">
+            <a href="module-4.html" class="module-nav-link prev">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                <div><div class="label">Previous</div><div class="title">MVC Architecture Theory</div></div>
+            </a>
+            <a href="module-6.html" class="module-nav-link next">
+                <div><div class="label">Next Module</div><div class="title">Database Layer & PDO</div></div>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+        </div>
+    </div>
+
+    <footer class="footer"><div class="footer-content"><p style="color: var(--text-muted);">PHP Excellence Learning Course</p></div></footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-php.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/progress.js"></script>
+    <script src="../js/notes.js"></script>
+</body>
+</html>

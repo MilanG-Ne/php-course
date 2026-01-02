@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 4: MVC Architecture Theory - PHP Excellence Course</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body data-module="module-4">
+    <header class="header">
+        <div class="header-content">
+            <a href="../index.html" class="logo"><div class="logo-icon">PHP</div><span>PHP Excellence</span></a>
+            <nav class="header-nav">
+                <a href="../index.html" class="nav-link">Course</a>
+                <a href="../cheatsheets/oop.html" class="nav-link">Cheatsheets</a>
+                <button class="theme-toggle" aria-label="Toggle theme">
+                    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <section class="module-header">
+        <div class="module-header-content">
+            <div class="breadcrumb"><a href="../index.html">Course</a><span>/</span><span>Module 4</span></div>
+            <h1>MVC Architecture Theory</h1>
+            <div class="module-meta"><span>4 Lessons</span><span>Intermediate</span></div>
+        </div>
+    </section>
+
+    <div class="module-content">
+        <div class="learning-objectives">
+            <h3>Learning Objectives</h3>
+            <ul>
+                <li>Understand the Model-View-Controller pattern</li>
+                <li>Learn separation of concerns principles</li>
+                <li>Understand the request/response lifecycle</li>
+                <li>Know what belongs in each MVC layer</li>
+            </ul>
+        </div>
+
+        <!-- Lesson 4.1 -->
+        <div class="lesson" id="lesson-1">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-4" data-lesson="lesson-1"></div>
+                <h2>Lesson 4.1: What is MVC?</h2>
+            </div>
+            <div class="lesson-content">
+                <p><strong>Model-View-Controller (MVC)</strong> is an architectural pattern that separates an application into three interconnected components. This separation makes code more organized, testable, and maintainable.</p>
+
+                <h3>The Three Components</h3>
+                <ul>
+                    <li><strong>Model</strong> - Business logic and data (the "what")</li>
+                    <li><strong>View</strong> - Presentation layer (the "how it looks")</li>
+                    <li><strong>Controller</strong> - Request handling (the "traffic cop")</li>
+                </ul>
+
+                <h3>Request Flow Diagram</h3>
+                <div class="diagram">
+[Browser] --> [Router] --> [Controller] --> [Model] --> [Database]
+                                |
+                                v
+                            [View] --> [Response] --> [Browser]
+                </div>
+
+                <h3>Flow Explained</h3>
+                <ol>
+                    <li><strong>Request arrives</strong> - Browser sends HTTP request</li>
+                    <li><strong>Router matches</strong> - URL mapped to controller action</li>
+                    <li><strong>Controller handles</strong> - Receives request, calls model</li>
+                    <li><strong>Model processes</strong> - Business logic, database queries</li>
+                    <li><strong>View renders</strong> - Data formatted as HTML/JSON</li>
+                    <li><strong>Response sent</strong> - Browser receives response</li>
+                </ol>
+
+                <div class="info-box info">
+                    <div class="info-box-title">Why MVC?</div>
+                    <p>Without MVC, you end up with "spaghetti code" - HTML mixed with SQL mixed with business logic. MVC enforces separation, making it easier to change one part without breaking others.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 4.2 -->
+        <div class="lesson" id="lesson-2">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-4" data-lesson="lesson-2"></div>
+                <h2>Lesson 4.2: The Model Layer</h2>
+            </div>
+            <div class="lesson-content">
+                <p>The Model is <strong>NOT</strong> just database tables. It encompasses all business logic and data handling. Think of it as the "brain" of your application.</p>
+
+                <h3>Model Components</h3>
+                <ul>
+                    <li><strong>Entities</strong> - Domain objects (User, Product, Order)</li>
+                    <li><strong>Repositories</strong> - Data access (find, save, delete)</li>
+                    <li><strong>Services</strong> - Business operations (checkout, registration)</li>
+                    <li><strong>Value Objects</strong> - Immutable data (Money, Email, Address)</li>
+                </ul>
+
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">// Entity - represents a business concept
+class Product {
+    public function __construct(
+        private ?int $id,
+        private string $name,
+        private Money $price,
+        private int $stock
+    ) {}
+
+    public function isInStock(): bool {
+        return $this->stock > 0;
+    }
+
+    public function reduceStock(int $quantity): void {
+        if ($quantity > $this->stock) {
+            throw new InsufficientStockException($this->name, $quantity, $this->stock);
+        }
+        $this->stock -= $quantity;
+    }
+
+    public function getId(): ?int { return $this->id; }
+    public function getName(): string { return $this->name; }
+    public function getPrice(): Money { return $this->price; }
+    public function getStock(): int { return $this->stock; }
+}
+
+// Value Object - immutable
+class Money {
+    public function __construct(
+        private float $amount,
+        private string $currency = 'USD'
+    ) {
+        if ($amount < 0) {
+            throw new InvalidArgumentException('Amount cannot be negative');
+        }
+    }
+
+    public function getAmount(): float { return $this->amount; }
+    public function getCurrency(): string { return $this->currency; }
+
+    public function format(): string {
+        return '$' . number_format($this->amount, 2);
+    }
+
+    public function add(Money $other): Money {
+        if ($this->currency !== $other->currency) {
+            throw new InvalidArgumentException('Currency mismatch');
+        }
+        return new Money($this->amount + $other->amount, $this->currency);
+    }
+}
+
+// Service - business operations
+class OrderService {
+    public function __construct(
+        private ProductRepository $productRepo,
+        private OrderRepository $orderRepo,
+        private PaymentGateway $paymentGateway
+    ) {}
+
+    public function placeOrder(array $items, PaymentMethod $payment): Order {
+        // Validate stock
+        foreach ($items as $item) {
+            $product = $this->productRepo->find($item['product_id']);
+            if (!$product || !$product->isInStock()) {
+                throw new ProductUnavailableException($item['product_id']);
+            }
+        }
+
+        // Calculate total
+        $total = new Money(0);
+        foreach ($items as $item) {
+            $product = $this->productRepo->find($item['product_id']);
+            $lineTotal = new Money($product->getPrice()->getAmount() * $item['quantity']);
+            $total = $total->add($lineTotal);
+        }
+
+        // Process payment
+        if (!$this->paymentGateway->charge($total, $payment)) {
+            throw new PaymentFailedException();
+        }
+
+        // Reduce stock and create order
+        foreach ($items as $item) {
+            $product = $this->productRepo->find($item['product_id']);
+            $product->reduceStock($item['quantity']);
+            $this->productRepo->save($product);
+        }
+
+        $order = new Order($items, $total);
+        $this->orderRepo->save($order);
+
+        return $order;
+    }
+}</code></pre>
+                </div>
+
+                <div class="info-box tip">
+                    <div class="info-box-title">Fat Model, Skinny Controller</div>
+                    <p>Business logic belongs in the Model (services, entities), NOT in controllers. Controllers should only handle HTTP concerns - receiving requests and returning responses.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 4.3 -->
+        <div class="lesson" id="lesson-3">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-4" data-lesson="lesson-3"></div>
+                <h2>Lesson 4.3: The View Layer</h2>
+            </div>
+            <div class="lesson-content">
+                <p>The View is responsible for <strong>presentation only</strong>. It takes data from the controller and renders it as HTML, JSON, XML, or any other format. No business logic allowed!</p>
+
+                <h3>View Responsibilities</h3>
+                <ul>
+                    <li>Display data in appropriate format</li>
+                    <li>Handle presentation logic (if/else for display, loops)</li>
+                    <li>Escape output for security (XSS prevention)</li>
+                    <li>Include layouts and partials</li>
+                </ul>
+
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">// views/products/show.php
+&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+    &lt;title&gt;&lt;?= htmlspecialchars($product->getName()) ?&gt;&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;&lt;?= htmlspecialchars($product->getName()) ?&gt;&lt;/h1&gt;
+    &lt;p class="price"&gt;&lt;?= $product->getPrice()->format() ?&gt;&lt;/p&gt;
+
+    &lt;?php if ($product->isInStock()): ?&gt;
+        &lt;p class="stock"&gt;In Stock: &lt;?= $product->getStock() ?&gt; available&lt;/p&gt;
+        &lt;button class="btn-add-cart"&gt;Add to Cart&lt;/button&gt;
+    &lt;?php else: ?&gt;
+        &lt;p class="out-of-stock"&gt;Out of Stock&lt;/p&gt;
+        &lt;button class="btn-notify"&gt;Notify When Available&lt;/button&gt;
+    &lt;?php endif; ?&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+                </div>
+
+                <div class="info-box error">
+                    <div class="info-box-title">ALWAYS Escape Output!</div>
+                    <p>Never echo user-provided data without escaping: <code>&lt;?= htmlspecialchars($userInput, ENT_QUOTES, 'UTF-8') ?&gt;</code>. This prevents XSS attacks. We'll cover this in depth in Module 7.</p>
+                </div>
+
+                <h3>What NOT to Put in Views</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">// BAD - Database queries in view
+&lt;?php
+$products = $pdo->query('SELECT * FROM products')->fetchAll();
+foreach ($products as $product): ?&gt;
+    &lt;div&gt;&lt;?= $product['name'] ?&gt;&lt;/div&gt;
+&lt;?php endforeach; ?&gt;
+
+// BAD - Business logic in view
+&lt;?php
+$discount = 0;
+if ($user->isPremium() && $cart->getTotal() > 100) {
+    $discount = $cart->getTotal() * 0.1;
+}
+?&gt;
+
+// GOOD - View just displays what it's given
+&lt;?php foreach ($products as $product): ?&gt;
+    &lt;div&gt;&lt;?= htmlspecialchars($product->getName()) ?&gt;&lt;/div&gt;
+&lt;?php endforeach; ?&gt;
+
+&lt;?php if ($discount > 0): ?&gt;
+    &lt;p&gt;Your discount: $&lt;?= number_format($discount, 2) ?&gt;&lt;/p&gt;
+&lt;?php endif; ?&gt;</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 4.4 -->
+        <div class="lesson" id="lesson-4">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-4" data-lesson="lesson-4"></div>
+                <h2>Lesson 4.4: The Controller Layer</h2>
+            </div>
+            <div class="lesson-content">
+                <p>Controllers are the <strong>traffic cops</strong> of your application. They receive HTTP requests, call the appropriate model methods, and return responses. Keep them thin!</p>
+
+                <h3>Controller Responsibilities</h3>
+                <ul>
+                    <li>Receive and parse HTTP request data</li>
+                    <li>Validate input (basic validation)</li>
+                    <li>Call appropriate service/model methods</li>
+                    <li>Handle exceptions and errors</li>
+                    <li>Return HTTP response (render view or JSON)</li>
+                </ul>
+
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">class ProductController {
+    public function __construct(
+        private ProductRepository $productRepo,
+        private View $view
+    ) {}
+
+    // GET /products
+    public function index(): Response {
+        $products = $this->productRepo->findAll();
+
+        return new Response(
+            $this->view->render('products/index', ['products' => $products])
+        );
+    }
+
+    // GET /products/{id}
+    public function show(int $id): Response {
+        $product = $this->productRepo->find($id);
+
+        if (!$product) {
+            return new Response('Product not found', 404);
+        }
+
+        return new Response(
+            $this->view->render('products/show', ['product' => $product])
+        );
+    }
+
+    // POST /products
+    public function store(Request $request): Response {
+        // Basic validation
+        $name = trim($request->post('name', ''));
+        $price = (float) $request->post('price', 0);
+
+        if (empty($name) || $price <= 0) {
+            return new Response('Invalid input', 422);
+        }
+
+        $product = new Product(null, $name, new Money($price), 0);
+        $this->productRepo->save($product);
+
+        return Response::redirect('/products/' . $product->getId());
+    }
+
+    // DELETE /products/{id}
+    public function destroy(int $id): Response {
+        $product = $this->productRepo->find($id);
+
+        if (!$product) {
+            return new Response('Product not found', 404);
+        }
+
+        $this->productRepo->delete($product);
+
+        return Response::redirect('/products');
+    }
+}</code></pre>
+                </div>
+
+                <div class="info-box warning">
+                    <div class="info-box-title">Keep Controllers Thin!</div>
+                    <p>If your controller method is more than 10-15 lines, you're probably putting too much logic in it. Extract business logic to services. Controllers should orchestrate, not implement.</p>
+                </div>
+
+                <h3>What NOT to Put in Controllers</h3>
+                <ul>
+                    <li>Database queries (use repositories)</li>
+                    <li>Complex business logic (use services)</li>
+                    <li>HTML generation (use views)</li>
+                    <li>Direct header() or echo calls (use Response objects)</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Quiz -->
+        <div class="quiz-section">
+            <h3>Module 4 Quiz</h3>
+            <div class="quiz-question">
+                <p>In MVC, which layer should contain business logic?</p>
+                <div class="quiz-options">
+                    <label class="quiz-option" data-correct="false"><input type="radio" name="q1"><span class="quiz-radio"></span><span>The View layer</span></label>
+                    <label class="quiz-option" data-correct="true"><input type="radio" name="q1"><span class="quiz-radio"></span><span>The Model layer (specifically Services)</span></label>
+                    <label class="quiz-option" data-correct="false"><input type="radio" name="q1"><span class="quiz-radio"></span><span>The Controller layer</span></label>
+                    <label class="quiz-option" data-correct="false"><input type="radio" name="q1"><span class="quiz-radio"></span><span>The Router</span></label>
+                </div>
+                <div class="quiz-feedback" data-explanation="Business logic belongs in the Model layer. Controllers should be thin and only handle HTTP concerns. Views only handle presentation."></div>
+                <button class="btn btn-primary btn-sm quiz-submit">Check Answer</button>
+            </div>
+        </div>
+
+        <div class="notes-section">
+            <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>Your Notes</h3>
+            <textarea class="notes-textarea" data-module="module-4" placeholder="Take notes for this module..."></textarea>
+            <div class="notes-status"></div>
+        </div>
+
+        <div class="module-nav">
+            <a href="module-3.html" class="module-nav-link prev">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                <div><div class="label">Previous</div><div class="title">Design Patterns</div></div>
+            </a>
+            <a href="module-5.html" class="module-nav-link next">
+                <div><div class="label">Next Module</div><div class="title">Building MVC from Scratch</div></div>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+        </div>
+    </div>
+
+    <footer class="footer"><div class="footer-content"><p style="color: var(--text-muted);">PHP Excellence Learning Course</p></div></footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-php.min.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/progress.js"></script>
+    <script src="../js/notes.js"></script>
+</body>
+</html>

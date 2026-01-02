@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 6: Database Layer & PDO - PHP Excellence Course</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body data-module="module-6">
+    <header class="header">
+        <div class="header-content">
+            <a href="../index.html" class="logo"><div class="logo-icon">PHP</div><span>PHP Excellence</span></a>
+            <nav class="header-nav">
+                <a href="../index.html" class="nav-link">Course</a>
+                <a href="../cheatsheets/security.html" class="nav-link">Cheatsheets</a>
+                <button class="theme-toggle" aria-label="Toggle theme">
+                    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <section class="module-header">
+        <div class="module-header-content">
+            <div class="breadcrumb"><a href="../index.html">Course</a><span>/</span><span>Module 6</span></div>
+            <h1>Database Layer & PDO</h1>
+            <div class="module-meta"><span>4 Lessons</span><span>Intermediate</span></div>
+        </div>
+    </section>
+
+    <div class="module-content">
+        <div class="learning-objectives">
+            <h3>Learning Objectives</h3>
+            <ul>
+                <li>Understand why PDO is preferred over mysqli</li>
+                <li>Master prepared statements for security</li>
+                <li>Build a reusable base repository</li>
+                <li>Implement database migrations</li>
+            </ul>
+        </div>
+
+        <!-- Lesson 6.1 -->
+        <div class="lesson" id="lesson-1">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-6" data-lesson="lesson-1"></div>
+                <h2>Lesson 6.1: PDO Basics</h2>
+            </div>
+            <div class="lesson-content">
+                <h3>Why PDO over mysqli?</h3>
+                <ul>
+                    <li><strong>Database agnostic</strong> - Switch databases without rewriting code</li>
+                    <li><strong>Named parameters</strong> - More readable queries</li>
+                    <li><strong>Better error handling</strong> - Exception-based</li>
+                    <li><strong>Object fetching</strong> - Fetch directly into objects</li>
+                </ul>
+
+                <h3>Connection Setup</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">&lt;?php
+// Database connection configuration
+$config = [
+    'host' => 'localhost',
+    'dbname' => 'myapp',
+    'user' => 'dbuser',
+    'pass' => 'secret',
+    'charset' => 'utf8mb4'
+];
+
+// DSN (Data Source Name)
+$dsn = sprintf(
+    'mysql:host=%s;dbname=%s;charset=%s',
+    $config['host'],
+    $config['dbname'],
+    $config['charset']
+);
+
+// PDO options - ALWAYS use these!
+$options = [
+    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,           // Throw exceptions on errors
+    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,      // Fetch as associative arrays
+    PDO::ATTR_EMULATE_PREPARES => false,                   // Use real prepared statements
+    PDO::ATTR_STRINGIFY_FETCHES => false,                  // Keep numeric types
+];
+
+try {
+    $pdo = new PDO($dsn, $config['user'], $config['pass'], $options);
+} catch (PDOException $e) {
+    // Don't expose credentials in production!
+    throw new RuntimeException('Database connection failed');
+}</code></pre>
+                </div>
+
+                <div class="info-box error">
+                    <div class="info-box-title">Critical: ERRMODE_EXCEPTION</div>
+                    <p>Always set <code>PDO::ATTR_ERRMODE</code> to <code>PDO::ERRMODE_EXCEPTION</code>. Otherwise, PDO silently fails and returns false, making debugging extremely difficult.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 6.2 -->
+        <div class="lesson" id="lesson-2">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-6" data-lesson="lesson-2"></div>
+                <h2>Lesson 6.2: Prepared Statements (Security Critical!)</h2>
+            </div>
+            <div class="lesson-content">
+                <div class="info-box error">
+                    <div class="info-box-title">NEVER Concatenate User Input Into SQL</div>
+                    <p>This is the #1 cause of SQL injection vulnerabilities. ALWAYS use prepared statements with bound parameters. No exceptions!</p>
+                </div>
+
+                <h3>SQL Injection Example</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">// DANGEROUS - SQL Injection vulnerable!
+$id = $_GET['id'];  // User provides: "1 OR 1=1"
+$sql = "SELECT * FROM users WHERE id = $id";
+// Becomes: SELECT * FROM users WHERE id = 1 OR 1=1
+// Returns ALL users!
+
+// Even worse:
+$id = $_GET['id'];  // User provides: "1; DROP TABLE users;--"
+$sql = "SELECT * FROM users WHERE id = $id";
+// Could delete your entire table!</code></pre>
+                </div>
+
+                <h3>Safe: Prepared Statements</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">// SAFE - Positional parameters (?)
+$stmt = $pdo->prepare('SELECT * FROM users WHERE id = ?');
+$stmt->execute([$id]);
+$user = $stmt->fetch();
+
+// SAFE - Named parameters (:name)
+$stmt = $pdo->prepare('SELECT * FROM users WHERE email = :email AND active = :active');
+$stmt->execute([
+    ':email' => $email,
+    ':active' => 1
+]);
+$user = $stmt->fetch();
+
+// SAFE - For IN clauses (dynamic placeholders)
+$ids = [1, 2, 3, 4, 5];
+$placeholders = implode(',', array_fill(0, count($ids), '?'));
+$stmt = $pdo->prepare("SELECT * FROM users WHERE id IN ($placeholders)");
+$stmt->execute($ids);
+$users = $stmt->fetchAll();</code></pre>
+                </div>
+
+                <h3>Fetching Data</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">// Fetch single row
+$stmt = $pdo->prepare('SELECT * FROM users WHERE id = ?');
+$stmt->execute([$id]);
+$user = $stmt->fetch();  // Returns array or false
+
+// Fetch all rows
+$stmt = $pdo->query('SELECT * FROM users WHERE active = 1');
+$users = $stmt->fetchAll();  // Returns array of arrays
+
+// Fetch single column
+$stmt = $pdo->prepare('SELECT email FROM users WHERE id = ?');
+$stmt->execute([$id]);
+$email = $stmt->fetchColumn();  // Returns string or false
+
+// Fetch into object
+$stmt = $pdo->prepare('SELECT * FROM users WHERE id = ?');
+$stmt->execute([$id]);
+$user = $stmt->fetchObject(User::class);
+
+// Count rows
+$stmt = $pdo->query('SELECT COUNT(*) FROM users');
+$count = (int) $stmt->fetchColumn();</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 6.3 -->
+        <div class="lesson" id="lesson-3">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-6" data-lesson="lesson-3"></div>
+                <h2>Lesson 6.3: Building a Base Repository</h2>
+            </div>
+            <div class="lesson-content">
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">&lt;?php
+abstract class BaseRepository {
+    protected string $table;
+    protected string $primaryKey = 'id';
+
+    public function __construct(protected PDO $pdo) {}
+
+    public function find(int $id): ?array {
+        $sql = "SELECT * FROM {$this->table} WHERE {$this->primaryKey} = ?";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([$id]);
+        $result = $stmt->fetch();
+
+        return $result ?: null;
+    }
+
+    public function findAll(array $criteria = [], array $orderBy = []): array {
+        $sql = "SELECT * FROM {$this->table}";
+        $params = [];
+
+        if (!empty($criteria)) {
+            $conditions = [];
+            foreach ($criteria as $column => $value) {
+                $conditions[] = "$column = ?";
+                $params[] = $value;
+            }
+            $sql .= ' WHERE ' . implode(' AND ', $conditions);
+        }
+
+        if (!empty($orderBy)) {
+            $orders = [];
+            foreach ($orderBy as $column => $direction) {
+                $direction = strtoupper($direction) === 'DESC' ? 'DESC' : 'ASC';
+                $orders[] = "$column $direction";
+            }
+            $sql .= ' ORDER BY ' . implode(', ', $orders);
+        }
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+
+        return $stmt->fetchAll();
+    }
+
+    public function insert(array $data): int {
+        $columns = array_keys($data);
+        $placeholders = array_fill(0, count($columns), '?');
+
+        $sql = sprintf(
+            'INSERT INTO %s (%s) VALUES (%s)',
+            $this->table,
+            implode(', ', $columns),
+            implode(', ', $placeholders)
+        );
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute(array_values($data));
+
+        return (int) $this->pdo->lastInsertId();
+    }
+
+    public function update(int $id, array $data): bool {
+        $sets = [];
+        foreach (array_keys($data) as $column) {
+            $sets[] = "$column = ?";
+        }
+
+        $sql = sprintf(
+            'UPDATE %s SET %s WHERE %s = ?',
+            $this->table,
+            implode(', ', $sets),
+            $this->primaryKey
+        );
+
+        $params = array_values($data);
+        $params[] = $id;
+
+        $stmt = $this->pdo->prepare($sql);
+        return $stmt->execute($params);
+    }
+
+    public function delete(int $id): bool {
+        $sql = "DELETE FROM {$this->table} WHERE {$this->primaryKey} = ?";
+        $stmt = $this->pdo->prepare($sql);
+        return $stmt->execute([$id]);
+    }
+
+    public function transaction(callable $callback): mixed {
+        $this->pdo->beginTransaction();
+
+        try {
+            $result = $callback($this->pdo);
+            $this->pdo->commit();
+            return $result;
+        } catch (Throwable $e) {
+            $this->pdo->rollBack();
+            throw $e;
+        }
+    }
+}
+
+// Concrete repository
+class UserRepository extends BaseRepository {
+    protected string $table = 'users';
+
+    public function findByEmail(string $email): ?array {
+        $stmt = $this->pdo->prepare(
+            "SELECT * FROM {$this->table} WHERE email = ?"
+        );
+        $stmt->execute([$email]);
+        return $stmt->fetch() ?: null;
+    }
+
+    public function findActive(): array {
+        return $this->findAll(['active' => 1], ['created_at' => 'DESC']);
+    }
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 6.4 -->
+        <div class="lesson" id="lesson-4">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-6" data-lesson="lesson-4"></div>
+                <h2>Lesson 6.4: Migrations (Schema Management)</h2>
+            </div>
+            <div class="lesson-content">
+                <p>Migrations track database schema changes in version control. Never modify production databases manually!</p>
+
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">&lt;?php
+// migrations/001_create_users_table.php
+return new class {
+    public function up(PDO $pdo): void {
+        $pdo->exec("
+            CREATE TABLE users (
+                id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                email VARCHAR(255) NOT NULL UNIQUE,
+                password_hash VARCHAR(255) NOT NULL,
+                name VARCHAR(100) NOT NULL,
+                active TINYINT(1) DEFAULT 1,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                INDEX idx_email (email),
+                INDEX idx_active (active)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ");
+    }
+
+    public function down(PDO $pdo): void {
+        $pdo->exec("DROP TABLE IF EXISTS users");
+    }
+};
+
+// migrations/002_create_posts_table.php
+return new class {
+    public function up(PDO $pdo): void {
+        $pdo->exec("
+            CREATE TABLE posts (
+                id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                user_id INT UNSIGNED NOT NULL,
+                title VARCHAR(255) NOT NULL,
+                content TEXT,
+                published_at TIMESTAMP NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ");
+    }
+
+    public function down(PDO $pdo): void {
+        $pdo->exec("DROP TABLE IF EXISTS posts");
+    }
+};</code></pre>
+                </div>
+
+                <h3>Simple Migration Runner</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">&lt;?php
+// bin/migrate.php
+class Migrator {
+    public function __construct(
+        private PDO $pdo,
+        private string $migrationsPath
+    ) {
+        $this->createMigrationsTable();
+    }
+
+    private function createMigrationsTable(): void {
+        $this->pdo->exec("
+            CREATE TABLE IF NOT EXISTS migrations (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                migration VARCHAR(255) NOT NULL,
+                executed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        ");
+    }
+
+    public function migrate(): void {
+        $executed = $this->getExecutedMigrations();
+        $files = glob($this->migrationsPath . '/*.php');
+
+        foreach ($files as $file) {
+            $name = basename($file);
+
+            if (in_array($name, $executed)) {
+                continue;
+            }
+
+            echo "Running: $name\n";
+
+            $migration = require $file;
+            $migration->up($this->pdo);
+
+            $stmt = $this->pdo->prepare('INSERT INTO migrations (migration) VALUES (?)');
+            $stmt->execute([$name]);
+
+            echo "Completed: $name\n";
+        }
+    }
+
+    private function getExecutedMigrations(): array {
+        $stmt = $this->pdo->query('SELECT migration FROM migrations');
+        return $stmt->fetchAll(PDO::FETCH_COLUMN);
+    }
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz -->
+        <div class="quiz-section">
+            <h3>Module 6 Quiz</h3>
+            <div class="quiz-question">
+                <p>What is the MOST important reason to use prepared statements?</p>
+                <div class="quiz-options">
+                    <label class="quiz-option" data-correct="false"><input type="radio" name="q1"><span class="quiz-radio"></span><span>They make queries faster</span></label>
+                    <label class="quiz-option" data-correct="true"><input type="radio" name="q1"><span class="quiz-radio"></span><span>They prevent SQL injection attacks</span></label>
+                    <label class="quiz-option" data-correct="false"><input type="radio" name="q1"><span class="quiz-radio"></span><span>They use less memory</span></label>
+                </div>
+                <div class="quiz-feedback" data-explanation="Prepared statements separate SQL code from data, making SQL injection impossible. The database treats bound parameters as literal values, never as SQL code."></div>
+                <button class="btn btn-primary btn-sm quiz-submit">Check Answer</button>
+            </div>
+        </div>
+
+        <div class="notes-section">
+            <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>Your Notes</h3>
+            <textarea class="notes-textarea" data-module="module-6" placeholder="Take notes for this module..."></textarea>
+            <div class="notes-status"></div>
+        </div>
+
+        <div class="module-nav">
+            <a href="module-5.html" class="module-nav-link prev">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                <div><div class="label">Previous</div><div class="title">Building MVC from Scratch</div></div>
+            </a>
+            <a href="module-7.html" class="module-nav-link next">
+                <div><div class="label">Next Module</div><div class="title">Security Best Practices</div></div>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+        </div>
+    </div>
+
+    <footer class="footer"><div class="footer-content"><p style="color: var(--text-muted);">PHP Excellence Learning Course</p></div></footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-php.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-sql.min.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/progress.js"></script>
+    <script src="../js/notes.js"></script>
+</body>
+</html>

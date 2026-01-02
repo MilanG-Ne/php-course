@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Design Patterns Cheatsheet - PHP Excellence Course</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <a href="../index.html" class="logo"><div class="logo-icon">PHP</div><span>PHP Excellence</span></a>
+            <nav class="header-nav">
+                <a href="../index.html" class="nav-link">Course</a>
+                <a href="oop.html" class="nav-link">OOP</a>
+                <a href="patterns.html" class="nav-link active">Patterns</a>
+                <a href="security.html" class="nav-link">Security</a>
+                <a href="phpunit.html" class="nav-link">PHPUnit</a>
+                <button class="theme-toggle" aria-label="Toggle theme">
+                    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <section class="module-header">
+        <div class="module-header-content">
+            <h1>Design Patterns Cheatsheet</h1>
+            <p>Quick reference for common PHP design patterns</p>
+        </div>
+    </section>
+
+    <div class="cheatsheet-content">
+        <!-- Factory Pattern -->
+        <div class="cheatsheet-section">
+            <h2>Factory Pattern</h2>
+            <p>Encapsulates object creation logic. Create objects without specifying exact class.</p>
+            <div class="code-block">
+                <div class="code-header"><span class="language">PHP</span></div>
+                <pre class="language-php><code class="language-php">interface Logger {
+    public function log(string $message): void;
+}
+
+class FileLogger implements Logger {
+    public function log(string $message): void {
+        file_put_contents('app.log', $message . "\n", FILE_APPEND);
+    }
+}
+
+class DatabaseLogger implements Logger {
+    public function __construct(private PDO $pdo) {}
+    public function log(string $message): void {
+        $stmt = $this->pdo->prepare('INSERT INTO logs (message) VALUES (?)');
+        $stmt->execute([$message]);
+    }
+}
+
+class LoggerFactory {
+    public static function create(string $type, ?PDO $pdo = null): Logger {
+        return match($type) {
+            'file' => new FileLogger(),
+            'database' => new DatabaseLogger($pdo),
+            default => throw new InvalidArgumentException("Unknown: $type")
+        };
+    }
+}
+
+// Usage
+$logger = LoggerFactory::create('file');
+$logger->log('User logged in');</code></pre>
+            </div>
+        </div>
+
+        <!-- Repository Pattern -->
+        <div class="cheatsheet-section">
+            <h2>Repository Pattern</h2>
+            <p>Separates data access from business logic. Provides collection-like interface.</p>
+            <div class="code-block">
+                <div class="code-header"><span class="language">PHP</span></div>
+                <pre class="language-php><code class="language-php">interface UserRepositoryInterface {
+    public function find(int $id): ?User;
+    public function findByEmail(string $email): ?User;
+    public function findAll(): array;
+    public function save(User $user): void;
+    public function delete(User $user): void;
+}
+
+class MySQLUserRepository implements UserRepositoryInterface {
+    public function __construct(private PDO $pdo) {}
+
+    public function find(int $id): ?User {
+        $stmt = $this->pdo->prepare('SELECT * FROM users WHERE id = ?');
+        $stmt->execute([$id]);
+        $data = $stmt->fetch();
+        return $data ? new User($data['id'], $data['name'], $data['email']) : null;
+    }
+
+    public function save(User $user): void {
+        if ($user->getId() === null) {
+            $stmt = $this->pdo->prepare('INSERT INTO users (name, email) VALUES (?, ?)');
+            $stmt->execute([$user->getName(), $user->getEmail()]);
+            $user->setId((int) $this->pdo->lastInsertId());
+        } else {
+            $stmt = $this->pdo->prepare('UPDATE users SET name = ?, email = ? WHERE id = ?');
+            $stmt->execute([$user->getName(), $user->getEmail(), $user->getId()]);
+        }
+    }
+    // ... other methods
+}
+
+// For testing - no database needed
+class InMemoryUserRepository implements UserRepositoryInterface {
+    private array $users = [];
+    private int $nextId = 1;
+
+    public function find(int $id): ?User {
+        return $this->users[$id] ?? null;
+    }
+
+    public function save(User $user): void {
+        if ($user->getId() === null) {
+            $user->setId($this->nextId++);
+        }
+        $this->users[$user->getId()] = $user;
+    }
+    // ... other methods
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Dependency Injection -->
+        <div class="cheatsheet-section">
+            <h2>Dependency Injection</h2>
+            <p>Pass dependencies to a class instead of creating them inside.</p>
+            <div class="code-block">
+                <div class="code-header"><span class="language">PHP</span></div>
+                <pre class="language-php><code class="language-php">// BAD - Hard dependency
+class UserController {
+    public function show(int $id): User {
+        $pdo = new PDO('mysql:host=localhost', 'user', 'pass');
+        $repo = new MySQLUserRepository($pdo);  // Untestable!
+        return $repo->find($id);
+    }
+}
+
+// GOOD - Constructor Injection
+class UserController {
+    public function __construct(
+        private UserRepositoryInterface $userRepo  // Interface, not concrete
+    ) {}
+
+    public function show(int $id): User {
+        return $this->userRepo->find($id);
+    }
+}
+
+// Production
+$controller = new UserController(new MySQLUserRepository($pdo));
+
+// Testing
+$controller = new UserController(new InMemoryUserRepository());</code></pre>
+            </div>
+        </div>
+
+        <!-- Strategy Pattern -->
+        <div class="cheatsheet-section">
+            <h2>Strategy Pattern</h2>
+            <p>Define family of algorithms, make them interchangeable at runtime.</p>
+            <div class="code-block">
+                <div class="code-header"><span class="language">PHP</span></div>
+                <pre class="language-php><code class="language-php">interface PaymentStrategy {
+    public function pay(float $amount): bool;
+}
+
+class CreditCardPayment implements PaymentStrategy {
+    public function __construct(private string $cardNumber) {}
+    public function pay(float $amount): bool {
+        // Process credit card
+        return true;
+    }
+}
+
+class PayPalPayment implements PaymentStrategy {
+    public function __construct(private string $email) {}
+    public function pay(float $amount): bool {
+        // Process PayPal
+        return true;
+    }
+}
+
+class Order {
+    public function checkout(PaymentStrategy $payment): bool {
+        $total = $this->calculateTotal();
+        return $payment->pay($total);  // Strategy is interchangeable
+    }
+}
+
+// Usage
+$order = new Order();
+$order->checkout(new CreditCardPayment('4111111111111111'));
+// or
+$order->checkout(new PayPalPayment('user@example.com'));</code></pre>
+            </div>
+        </div>
+
+        <!-- Service Layer -->
+        <div class="cheatsheet-section">
+            <h2>Service Layer Pattern</h2>
+            <p>Encapsulates business logic in dedicated service classes.</p>
+            <div class="code-block">
+                <div class="code-header"><span class="language">PHP</span></div>
+                <pre class="language-php><code class="language-php">class OrderService {
+    public function __construct(
+        private ProductRepository $productRepo,
+        private OrderRepository $orderRepo,
+        private PaymentGateway $payment,
+        private Mailer $mailer
+    ) {}
+
+    public function placeOrder(array $items, PaymentMethod $payment): Order {
+        // Business logic here - not in controller!
+        $this->validateStock($items);
+        $total = $this->calculateTotal($items);
+
+        if (!$this->payment->charge($total, $payment)) {
+            throw new PaymentFailedException();
+        }
+
+        $order = new Order($items, $total);
+        $this->orderRepo->save($order);
+        $this->reduceStock($items);
+        $this->mailer->sendConfirmation($order);
+
+        return $order;
+    }
+}
+
+// Controller stays thin
+class OrderController {
+    public function __construct(private OrderService $orderService) {}
+
+    public function store(Request $request): Response {
+        $order = $this->orderService->placeOrder(
+            $request->post('items'),
+            $request->post('payment')
+        );
+        return Response::redirect('/orders/' . $order->getId());
+    }
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- When to Use -->
+        <div class="cheatsheet-section">
+            <h2>When to Use Each Pattern</h2>
+            <div class="cheatsheet-grid">
+                <div class="cheatsheet-card">
+                    <h4>Factory</h4>
+                    <p>Object creation is complex or varies based on conditions</p>
+                </div>
+                <div class="cheatsheet-card">
+                    <h4>Repository</h4>
+                    <p>Separate data access from business logic, enable testing</p>
+                </div>
+                <div class="cheatsheet-card">
+                    <h4>Dependency Injection</h4>
+                    <p>Always! Makes code testable and flexible</p>
+                </div>
+                <div class="cheatsheet-card">
+                    <h4>Strategy</h4>
+                    <p>Multiple algorithms for same task, swap at runtime</p>
+                </div>
+                <div class="cheatsheet-card">
+                    <h4>Service Layer</h4>
+                    <p>Complex business logic that spans multiple entities</p>
+                </div>
+                <div class="cheatsheet-card">
+                    <h4>Singleton</h4>
+                    <p>Rarely! Use DI container instead for shared instances</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer"><div class="footer-content"><p style="color: var(--text-muted);">PHP Excellence Learning Course</p></div></footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-php.min.js"></script>
+    <script src="../js/app.js"></script>
+</body>
+</html>

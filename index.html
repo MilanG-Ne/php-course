@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHP Excellence Learning Course</title>
+    <meta name="description" content="Master Object-Oriented PHP, MVC Architecture, Security Best Practices, and PHPUnit Testing. A comprehensive course for professional PHP development.">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">PHP</div>
+                <span>PHP Excellence</span>
+            </a>
+            <nav class="header-nav">
+                <a href="index.html" class="nav-link active">Course</a>
+                <a href="cheatsheets/oop.html" class="nav-link">Cheatsheets</a>
+                <button class="theme-toggle" aria-label="Toggle theme">
+                    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h1>PHP Excellence Learning Course</h1>
+            <p>Master Object-Oriented PHP, MVC Architecture from scratch, Security Best Practices, and PHPUnit Testing. No frameworks - pure PHP excellence.</p>
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <div class="hero-stat-value">10</div>
+                    <div class="hero-stat-label">Modules</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-value">44</div>
+                    <div class="hero-stat-label">Lessons</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-value" data-stat="completed-lessons">0</div>
+                    <div class="hero-stat-label">Completed</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Progress Section -->
+    <section class="progress-section">
+        <div class="container">
+            <div class="progress-header">
+                <span class="progress-label">Overall Progress</span>
+                <span class="progress-value">0%</span>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modules Section -->
+    <section class="modules-section">
+        <div class="container">
+            <h2 class="section-title">Course Modules</h2>
+            <div class="modules-grid">
+                <!-- Module 1 -->
+                <div class="module-card" data-module="module-1">
+                    <div class="module-number">1</div>
+                    <h3>OOP Fundamentals</h3>
+                    <p>Learn why OOP matters, master classes, objects, properties, methods, visibility, and constructors.</p>
+                    <div class="module-progress">
+                        <div class="module-progress-bar">
+                            <div class="module-progress-fill" style="width: 0%"></div>
+                        </div>
+                        <span class="module-progress-text">0/4 lessons completed</span>
+                    </div>
+                    <a href="modules/module-1.html" class="module-link">
+                        Start Learning
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </a>
+                </div>
+
+                <!-- Module 2 -->
+                <div class="module-card" data-module="module-2">
+                    <div class="module-number">2</div>
+                    <h3>Advanced OOP</h3>
+                    <p>Master inheritance, abstract classes, interfaces, traits, and static methods for powerful PHP code.</p>
+                    <div class="module-progress">
+                        <div class="module-progress-bar">
+                            <div class="module-progress-fill" style="width: 0%"></div>
+                        </div>
+                        <span class="module-progress-text">0/5 lessons completed</span>
+                    </div>
+                    <a href="modules/module-2.html" class="module-link">
+                        Start Learning
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </a>
+                </div>
+
+                <!-- Module 3 -->
+                <div class="module-card" data-module="module-3">
+                    <div class="module-number">3</div>
+                    <h3>Design Patterns</h3>
+                    <p>Learn essential patterns: Factory, Repository, Dependency Injection, Strategy, and more.</p>
+                    <div class="module-progress">
+                        <div class="module-progress-bar">
+                            <div class="module-progress-fill" style="width: 0%"></div>
+                        </div>
+                        <span class="module-progress-text">0/5 lessons completed</span>
+                    </div>
+                    <a href="modules/module-3.html" class="module-link">
+                        Start Learning
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </a>
+                </div>
+
+                <!-- Module 4 -->
+                <div class="module-card" data-module="module-4">
+                    <div class="module-number">4</div>
+                    <h3>MVC Architecture Theory</h3>
+                    <p>Understand the Model-View-Controller pattern, separation of concerns, and request flow.</p>
+                    <div class="module-progress">
+                        <div class="module-progress-bar">
+                            <div class="module-progress-fill" style="width: 0%"></div>
+                        </div>
+                        <span class="module-progress-text">0/4 lessons completed</span>
+                    </div>
+                    <a href="modules/module-4.html" class="module-link">
+                        Start Learning
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </a>
+                </div>
+
+                <!-- Module 5 -->
+                <div class="module-card" data-module="module-5">
+                    <div class="module-number">5</div>
+                    <h3>Building MVC from Scratch</h3>
+                    <p>Build a complete MVC framework from scratch: Router, Request/Response, Views, and more.</p>
+                    <div class="module-progress">
+                        <div class="module-progress-bar">
+                            <div class="module-progress-fill" style="width: 0%"></div>
+                        </div>
+                        <span class="module-progress-text">0/5 lessons completed</span>
+                    </div>
+                    <a href="modules/module-5.html" class="module-link">
+                        Start Learning
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </a>
+                </div>
+
+                <!-- Module 6 -->
+                <div class="module-card" data-module="module-6">
+                    <div class="module-number">6</div>
+                    <h3>Database Layer & PDO</h3>
+                    <p>Master PDO, prepared statements, repository patterns, transactions, and migrations.</p>
+                    <div class="module-progress">
+                        <div class="module-progress-bar">
+                            <div class="module-progress-fill" style="width: 0%"></div>
+                        </div>
+                        <span class="module-progress-text">0/4 lessons completed</span>
+                    </div>
+                    <a href="modules/module-6.html" class="module-link">
+                        Start Learning
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </a>
+                </div>
+
+                <!-- Module 7 -->
+                <div class="module-card" data-module="module-7">
+                    <div class="module-number">7</div>
+                    <h3>Security Best Practices</h3>
+                    <p>Learn to prevent SQL injection, XSS, CSRF. Master password hashing and input validation.</p>
+                    <div class="module-progress">
+                        <div class="module-progress-bar">
+                            <div class="module-progress-fill" style="width: 0%"></div>
+                        </div>
+                        <span class="module-progress-text">0/5 lessons completed</span>
+                    </div>
+                    <a href="modules/module-7.html" class="module-link">
+                        Start Learning
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </a>
+                </div>
+
+                <!-- Module 8 -->
+                <div class="module-card" data-module="module-8">
+                    <div class="module-number">8</div>
+                    <h3>PHPUnit Testing</h3>
+                    <p>Write unit tests, use mocks, test database code, and practice Test-Driven Development.</p>
+                    <div class="module-progress">
+                        <div class="module-progress-bar">
+                            <div class="module-progress-fill" style="width: 0%"></div>
+                        </div>
+                        <span class="module-progress-text">0/5 lessons completed</span>
+                    </div>
+                    <a href="modules/module-8.html" class="module-link">
+                        Start Learning
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </a>
+                </div>
+
+                <!-- Module 9 -->
+                <div class="module-card" data-module="module-9">
+                    <div class="module-number">9</div>
+                    <h3>Advanced Topics</h3>
+                    <p>Explore namespaces, autoloading, error handling, DI containers, and PHP 8+ features.</p>
+                    <div class="module-progress">
+                        <div class="module-progress-bar">
+                            <div class="module-progress-fill" style="width: 0%"></div>
+                        </div>
+                        <span class="module-progress-text">0/4 lessons completed</span>
+                    </div>
+                    <a href="modules/module-9.html" class="module-link">
+                        Start Learning
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </a>
+                </div>
+
+                <!-- Module 10 -->
+                <div class="module-card" data-module="module-10">
+                    <div class="module-number">10</div>
+                    <h3>Building a Complete Project</h3>
+                    <p>Apply everything by building a Task Manager with authentication, CRUD, and tests.</p>
+                    <div class="module-progress">
+                        <div class="module-progress-bar">
+                            <div class="module-progress-fill" style="width: 0%"></div>
+                        </div>
+                        <span class="module-progress-text">0/3 lessons completed</span>
+                    </div>
+                    <a href="modules/module-10.html" class="module-link">
+                        Start Learning
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cheatsheets Section -->
+    <section class="cheatsheets-section">
+        <div class="container">
+            <h2 class="section-title">Quick Reference Cheatsheets</h2>
+            <div class="cheatsheets-grid">
+                <a href="cheatsheets/oop.html" class="cheatsheet-link-card">
+                    <h4>OOP Syntax</h4>
+                    <p>Classes, visibility, inheritance, interfaces, traits</p>
+                </a>
+                <a href="cheatsheets/patterns.html" class="cheatsheet-link-card">
+                    <h4>Design Patterns</h4>
+                    <p>Factory, Repository, DI, Strategy templates</p>
+                </a>
+                <a href="cheatsheets/security.html" class="cheatsheet-link-card">
+                    <h4>Security Checklist</h4>
+                    <p>SQL injection, XSS, CSRF, password hashing</p>
+                </a>
+                <a href="cheatsheets/phpunit.html" class="cheatsheet-link-card">
+                    <h4>PHPUnit Reference</h4>
+                    <p>Assertions, mocks, data providers, commands</p>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Data Management Section -->
+    <section class="modules-section">
+        <div class="data-management">
+            <h3>Manage Your Progress</h3>
+            <p style="color: var(--text-secondary); margin-bottom: var(--spacing-md);">
+                Export your progress and notes to a backup file, or import from a previous backup.
+            </p>
+            <div class="data-management-buttons">
+                <button class="btn btn-primary" id="export-progress">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                    Export Progress
+                </button>
+                <button class="btn btn-secondary" id="import-progress">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                    Import Progress
+                </button>
+                <input type="file" id="import-file" accept=".json" style="display: none;">
+                <button class="btn btn-secondary" id="reset-progress">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="1 4 1 10 7 10"/>
+                        <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+                    </svg>
+                    Reset All
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-links">
+                <a href="https://www.php.net/manual/" target="_blank">PHP Documentation</a>
+                <a href="https://phptherightway.com/" target="_blank">PHP The Right Way</a>
+                <a href="https://www.php-fig.org/psr/" target="_blank">PSR Standards</a>
+                <a href="https://phpunit.de/documentation.html" target="_blank">PHPUnit Docs</a>
+            </div>
+            <p style="color: var(--text-muted);">PHP Excellence Learning Course - No frameworks, pure PHP mastery.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/app.js"></script>
+    <script src="js/progress.js"></script>
+    <script src="js/notes.js"></script>
+</body>
+</html>

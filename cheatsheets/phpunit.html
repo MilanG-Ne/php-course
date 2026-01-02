@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHPUnit Cheatsheet - PHP Excellence Course</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <a href="../index.html" class="logo"><div class="logo-icon">PHP</div><span>PHP Excellence</span></a>
+            <nav class="header-nav">
+                <a href="../index.html" class="nav-link">Course</a>
+                <a href="oop.html" class="nav-link">OOP</a>
+                <a href="patterns.html" class="nav-link">Patterns</a>
+                <a href="security.html" class="nav-link">Security</a>
+                <a href="phpunit.html" class="nav-link active">PHPUnit</a>
+                <button class="theme-toggle" aria-label="Toggle theme">
+                    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <section class="module-header">
+        <div class="module-header-content">
+            <h1>PHPUnit Cheatsheet</h1>
+            <p>Quick reference for PHPUnit testing</p>
+        </div>
+    </section>
+
+    <div class="cheatsheet-content">
+        <!-- Commands -->
+        <div class="cheatsheet-section">
+            <h2>Common Commands</h2>
+            <div class="code-block">
+                <div class="code-header"><span class="language">BASH</span></div>
+                <pre class="language-php><code class="language-bash"># Run all tests
+./vendor/bin/phpunit
+
+# Run specific test file
+./vendor/bin/phpunit tests/Unit/UserTest.php
+
+# Run specific test method
+./vendor/bin/phpunit --filter testUserCanLogin
+
+# Run tests in a directory
+./vendor/bin/phpunit tests/Unit
+
+# Run with coverage report
+./vendor/bin/phpunit --coverage-html coverage
+
+# Stop on first failure
+./vendor/bin/phpunit --stop-on-failure
+
+# Run tests matching a pattern
+./vendor/bin/phpunit --filter "testUser*"</code></pre>
+            </div>
+        </div>
+
+        <!-- Basic Test Structure -->
+        <div class="cheatsheet-section">
+            <h2>Basic Test Structure</h2>
+            <div class="code-block">
+                <div class="code-header"><span class="language">PHP</span></div>
+                <pre class="language-php><code class="language-php">&lt;?php
+namespace Tests\Unit;
+
+use PHPUnit\Framework\TestCase;
+use App\User;
+
+class UserTest extends TestCase
+{
+    private User $user;
+
+    // Runs before EACH test method
+    protected function setUp(): void
+    {
+        $this->user = new User('John', 'john@example.com');
+    }
+
+    // Runs after EACH test method
+    protected function tearDown(): void
+    {
+        // Clean up resources
+    }
+
+    // Runs once before ALL tests in this class
+    public static function setUpBeforeClass(): void
+    {
+        // Set up shared resources
+    }
+
+    // Runs once after ALL tests in this class
+    public static function tearDownAfterClass(): void
+    {
+        // Clean up shared resources
+    }
+
+    // Test method - must start with "test"
+    public function testUserHasName(): void
+    {
+        $this->assertEquals('John', $this->user->getName());
+    }
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Common Assertions -->
+        <div class="cheatsheet-section">
+            <h2>Common Assertions</h2>
+            <div class="code-block">
+                <div class="code-header"><span class="language">PHP</span></div>
+                <pre class="language-php><code class="language-php">// Equality
+$this->assertEquals($expected, $actual);        // ==
+$this->assertSame($expected, $actual);          // ===
+$this->assertNotEquals($expected, $actual);
+$this->assertNotSame($expected, $actual);
+
+// Boolean
+$this->assertTrue($condition);
+$this->assertFalse($condition);
+
+// Null
+$this->assertNull($value);
+$this->assertNotNull($value);
+
+// Empty
+$this->assertEmpty($value);
+$this->assertNotEmpty($value);
+
+// Arrays
+$this->assertCount(3, $array);
+$this->assertContains($needle, $array);
+$this->assertNotContains($needle, $array);
+$this->assertArrayHasKey('key', $array);
+$this->assertArrayNotHasKey('key', $array);
+
+// Strings
+$this->assertStringContainsString('needle', $haystack);
+$this->assertStringStartsWith('prefix', $string);
+$this->assertStringEndsWith('suffix', $string);
+$this->assertMatchesRegularExpression('/pattern/', $string);
+
+// Types
+$this->assertInstanceOf(User::class, $object);
+$this->assertIsArray($value);
+$this->assertIsString($value);
+$this->assertIsInt($value);
+$this->assertIsBool($value);
+
+// Comparison
+$this->assertGreaterThan(5, $value);
+$this->assertGreaterThanOrEqual(5, $value);
+$this->assertLessThan(5, $value);
+$this->assertLessThanOrEqual(5, $value);</code></pre>
+            </div>
+        </div>
+
+        <!-- Exception Testing -->
+        <div class="cheatsheet-section">
+            <h2>Exception Testing</h2>
+            <div class="code-block">
+                <div class="code-header"><span class="language">PHP</span></div>
+                <pre class="language-php><code class="language-php">public function testInvalidEmailThrowsException(): void
+{
+    $this->expectException(\InvalidArgumentException::class);
+    $this->expectExceptionMessage('Invalid email');
+    $this->expectExceptionCode(400);
+
+    new User('John', 'invalid-email');  // Should throw
+}
+
+// Alternative: try/catch for more control
+public function testExceptionWithDetails(): void
+{
+    try {
+        new User('John', 'invalid-email');
+        $this->fail('Expected exception was not thrown');
+    } catch (\InvalidArgumentException $e) {
+        $this->assertStringContainsString('email', $e->getMessage());
+    }
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Data Providers -->
+        <div class="cheatsheet-section">
+            <h2>Data Providers</h2>
+            <div class="code-block">
+                <div class="code-header"><span class="language">PHP</span></div>
+                <pre class="language-php><code class="language-php">/**
+ * @dataProvider invalidEmailProvider
+ */
+public function testRejectsInvalidEmails(string $email): void
+{
+    $this->expectException(\InvalidArgumentException::class);
+    new User('John', $email);
+}
+
+public static function invalidEmailProvider(): array
+{
+    return [
+        'empty string' => [''],
+        'no at symbol' => ['invalid.email'],
+        'no domain' => ['test@'],
+        'spaces' => ['test @example.com'],
+    ];
+}
+
+/**
+ * @dataProvider calculationProvider
+ */
+public function testCalculations(int $a, int $b, int $expected): void
+{
+    $calc = new Calculator();
+    $this->assertEquals($expected, $calc->add($a, $b));
+}
+
+public static function calculationProvider(): array
+{
+    return [
+        'positive numbers' => [2, 3, 5],
+        'with zero' => [5, 0, 5],
+        'negative numbers' => [-2, -3, -5],
+    ];
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Mocking -->
+        <div class="cheatsheet-section">
+            <h2>Mocking</h2>
+            <div class="code-block">
+                <div class="code-header"><span class="language">PHP</span></div>
+                <pre class="language-php><code class="language-php">// Create mock
+$userRepo = $this->createMock(UserRepositoryInterface::class);
+
+// Stub - return a value
+$userRepo->method('find')
+    ->willReturn(new User(1, 'John', 'john@example.com'));
+
+// Stub with argument matching
+$userRepo->method('find')
+    ->with(42)
+    ->willReturn($user);
+
+// Stub with callback
+$userRepo->method('find')
+    ->willReturnCallback(function (int $id) {
+        return new User($id, 'User ' . $id, "user{$id}@example.com");
+    });
+
+// Mock - verify method was called
+$userRepo->expects($this->once())
+    ->method('save')
+    ->with($this->isInstanceOf(User::class));
+
+// Expectations
+$this->once()           // Called exactly once
+$this->exactly(3)       // Called exactly 3 times
+$this->never()          // Never called
+$this->atLeastOnce()    // Called 1 or more times
+$this->any()            // Any number of times
+
+// Argument matchers
+$this->anything()
+$this->isInstanceOf(User::class)
+$this->equalTo($value)
+$this->callback(fn($arg) => $arg->getId() === 1)
+
+// Consecutive returns
+$userRepo->method('find')
+    ->willReturnOnConsecutiveCalls($user1, $user2, null);</code></pre>
+            </div>
+        </div>
+
+        <!-- Database Testing -->
+        <div class="cheatsheet-section">
+            <h2>Database Testing (In-Memory SQLite)</h2>
+            <div class="code-block">
+                <div class="code-header"><span class="language">PHP</span></div>
+                <pre class="language-php><code class="language-php">class UserRepositoryTest extends TestCase
+{
+    private PDO $pdo;
+    private UserRepository $repo;
+
+    protected function setUp(): void
+    {
+        // In-memory SQLite - fast, no cleanup needed
+        $this->pdo = new PDO('sqlite::memory:');
+        $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+        // Create schema
+        $this->pdo->exec('
+            CREATE TABLE users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                email TEXT NOT NULL UNIQUE
+            )
+        ');
+
+        $this->repo = new UserRepository($this->pdo);
+    }
+
+    public function testSaveAndFind(): void
+    {
+        $user = new User(null, 'John', 'john@example.com');
+
+        $this->repo->save($user);
+        $found = $this->repo->find($user->getId());
+
+        $this->assertNotNull($found);
+        $this->assertEquals('John', $found->getName());
+    }
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- TDD Cycle -->
+        <div class="cheatsheet-section">
+            <h2>TDD Cycle: Red-Green-Refactor</h2>
+            <div class="cheatsheet-grid">
+                <div class="cheatsheet-card">
+                    <h4>1. RED</h4>
+                    <p>Write a failing test first. Define expected behavior.</p>
+                </div>
+                <div class="cheatsheet-card">
+                    <h4>2. GREEN</h4>
+                    <p>Write minimal code to make the test pass.</p>
+                </div>
+                <div class="cheatsheet-card">
+                    <h4>3. REFACTOR</h4>
+                    <p>Improve code quality, keeping tests green.</p>
+                </div>
+            </div>
+            <div class="code-block">
+                <div class="code-header"><span class="language">PHP</span></div>
+                <pre class="language-php><code class="language-php">// 1. RED - Write test first (it will fail)
+public function testPasswordMustBeAtLeast8Characters(): void
+{
+    $validator = new PasswordValidator();
+    $this->assertFalse($validator->isValid('short'));
+}
+
+// 2. GREEN - Write minimal code to pass
+class PasswordValidator {
+    public function isValid(string $password): bool {
+        return strlen($password) >= 8;
+    }
+}
+
+// 3. REFACTOR - Improve if needed, tests still pass</code></pre>
+            </div>
+        </div>
+
+        <!-- Configuration -->
+        <div class="cheatsheet-section">
+            <h2>PHPUnit Configuration</h2>
+            <div class="code-block">
+                <div class="code-header"><span class="language">XML</span></div>
+                <pre class="language-php><code class="language-xml">&lt;!-- phpunit.xml --&gt;
+&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;phpunit bootstrap="vendor/autoload.php"
+         colors="true"
+         stopOnFailure="false"&gt;
+    &lt;testsuites&gt;
+        &lt;testsuite name="Unit"&gt;
+            &lt;directory&gt;tests/Unit&lt;/directory&gt;
+        &lt;/testsuite&gt;
+        &lt;testsuite name="Integration"&gt;
+            &lt;directory&gt;tests/Integration&lt;/directory&gt;
+        &lt;/testsuite&gt;
+    &lt;/testsuites&gt;
+    &lt;source&gt;
+        &lt;include&gt;
+            &lt;directory&gt;src&lt;/directory&gt;
+        &lt;/include&gt;
+    &lt;/source&gt;
+&lt;/phpunit&gt;</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer"><div class="footer-content"><p style="color: var(--text-muted);">PHP Excellence Learning Course</p></div></footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-php.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+    <script src="../js/app.js"></script>
+</body>
+</html>

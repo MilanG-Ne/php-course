@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 9: Advanced Topics - PHP Excellence Course</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body data-module="module-9">
+    <header class="header">
+        <div class="header-content">
+            <a href="../index.html" class="logo"><div class="logo-icon">PHP</div><span>PHP Excellence</span></a>
+            <nav class="header-nav">
+                <a href="../index.html" class="nav-link">Course</a>
+                <a href="../cheatsheets/oop.html" class="nav-link">Cheatsheets</a>
+                <button class="theme-toggle" aria-label="Toggle theme">
+                    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <section class="module-header">
+        <div class="module-header-content">
+            <div class="breadcrumb"><a href="../index.html">Course</a><span>/</span><span>Module 9</span></div>
+            <h1>Advanced Topics</h1>
+            <div class="module-meta"><span>4 Lessons</span><span>Advanced</span></div>
+        </div>
+    </section>
+
+    <div class="module-content">
+        <div class="learning-objectives">
+            <h3>Learning Objectives</h3>
+            <ul>
+                <li>Master namespaces and PSR-4 autoloading</li>
+                <li>Implement robust error handling</li>
+                <li>Build a Dependency Injection container</li>
+                <li>Use modern PHP 8+ features</li>
+            </ul>
+        </div>
+
+        <!-- Lesson 9.1 -->
+        <div class="lesson" id="lesson-1">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-9" data-lesson="lesson-1"></div>
+                <h2>Lesson 9.1: Namespaces and Autoloading</h2>
+            </div>
+            <div class="lesson-content">
+                <h3>PSR-4 Autoloading</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">JSON</span></div>
+                    <pre class="language-php><code class="language-json">// composer.json
+{
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/",
+            "Tests\\": "tests/"
+        }
+    }
+}</code></pre>
+                </div>
+
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">&lt;?php
+// src/Model/Entity/User.php
+namespace App\Model\Entity;
+
+class User
+{
+    public function __construct(
+        private ?int $id,
+        private string $name,
+        private string $email
+    ) {}
+}
+
+// src/Controller/UserController.php
+namespace App\Controller;
+
+use App\Model\Entity\User;
+use App\Model\Repository\UserRepository;
+
+class UserController
+{
+    public function __construct(
+        private UserRepository $userRepo
+    ) {}
+
+    public function show(int $id): User
+    {
+        return $this->userRepo->find($id);
+    }
+}
+
+// Using the classes
+use App\Controller\UserController;
+use App\Model\Entity\User;
+
+$controller = new UserController($repo);</code></pre>
+                </div>
+
+                <div class="info-box tip">
+                    <div class="info-box-title">Namespace = Directory Path</div>
+                    <p>With PSR-4, <code>App\Model\Entity\User</code> maps to <code>src/Model/Entity/User.php</code>. Keep your namespaces and directory structure in sync.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 9.2 -->
+        <div class="lesson" id="lesson-2">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-9" data-lesson="lesson-2"></div>
+                <h2>Lesson 9.2: Error Handling and Exceptions</h2>
+            </div>
+            <div class="lesson-content">
+                <h3>Custom Exception Hierarchy</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">&lt;?php
+namespace App\Exception;
+
+// Base application exception
+class AppException extends \RuntimeException {}
+
+// Domain exceptions
+class EntityNotFoundException extends AppException
+{
+    public function __construct(string $entity, int|string $id)
+    {
+        parent::__construct("$entity with ID $id not found");
+    }
+}
+
+class ValidationException extends AppException
+{
+    public function __construct(private array $errors)
+    {
+        parent::__construct('Validation failed');
+    }
+
+    public function getErrors(): array
+    {
+        return $this->errors;
+    }
+}
+
+class AuthenticationException extends AppException
+{
+    public function __construct(string $message = 'Authentication required')
+    {
+        parent::__construct($message);
+    }
+}
+
+class AuthorizationException extends AppException
+{
+    public function __construct(string $message = 'Access denied')
+    {
+        parent::__construct($message);
+    }
+}</code></pre>
+                </div>
+
+                <h3>Global Exception Handler</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">&lt;?php
+set_exception_handler(function (Throwable $e) {
+    $logger = new Logger();
+    $logger->error($e->getMessage(), [
+        'exception' => get_class($e),
+        'file' => $e->getFile(),
+        'line' => $e->getLine(),
+        'trace' => $e->getTraceAsString()
+    ]);
+
+    http_response_code(match (true) {
+        $e instanceof ValidationException => 422,
+        $e instanceof EntityNotFoundException => 404,
+        $e instanceof AuthenticationException => 401,
+        $e instanceof AuthorizationException => 403,
+        default => 500
+    });
+
+    if ($e instanceof ValidationException) {
+        echo json_encode(['errors' => $e->getErrors()]);
+    } elseif (getenv('APP_DEBUG') === 'true') {
+        echo json_encode([
+            'error' => $e->getMessage(),
+            'trace' => $e->getTraceAsString()
+        ]);
+    } else {
+        echo json_encode(['error' => 'Internal server error']);
+    }
+});</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 9.3 -->
+        <div class="lesson" id="lesson-3">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-9" data-lesson="lesson-3"></div>
+                <h2>Lesson 9.3: Dependency Injection Container</h2>
+            </div>
+            <div class="lesson-content">
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">&lt;?php
+namespace App\Core;
+
+class Container
+{
+    private array $definitions = [];
+    private array $instances = [];
+
+    public function set(string $id, callable $factory): void
+    {
+        $this->definitions[$id] = $factory;
+    }
+
+    public function get(string $id): object
+    {
+        // Return cached singleton instance
+        if (isset($this->instances[$id])) {
+            return $this->instances[$id];
+        }
+
+        // Create from definition if exists
+        if (isset($this->definitions[$id])) {
+            $this->instances[$id] = $this->definitions[$id]($this);
+            return $this->instances[$id];
+        }
+
+        // Try auto-wiring
+        return $this->autowire($id);
+    }
+
+    private function autowire(string $class): object
+    {
+        if (!class_exists($class)) {
+            throw new \RuntimeException("Class not found: $class");
+        }
+
+        $reflection = new \ReflectionClass($class);
+
+        if (!$reflection->isInstantiable()) {
+            throw new \RuntimeException("Cannot instantiate: $class");
+        }
+
+        $constructor = $reflection->getConstructor();
+
+        if (!$constructor) {
+            return new $class();
+        }
+
+        $params = [];
+        foreach ($constructor->getParameters() as $param) {
+            $type = $param->getType();
+
+            if (!$type || $type->isBuiltin()) {
+                if ($param->isDefaultValueAvailable()) {
+                    $params[] = $param->getDefaultValue();
+                } else {
+                    throw new \RuntimeException(
+                        "Cannot resolve parameter: {$param->getName()}"
+                    );
+                }
+            } else {
+                $params[] = $this->get($type->getName());
+            }
+        }
+
+        $instance = new $class(...$params);
+        $this->instances[$class] = $instance;
+
+        return $instance;
+    }
+}
+
+// Usage
+$container = new Container();
+
+// Define how to create PDO
+$container->set(PDO::class, function () {
+    return new PDO(
+        'mysql:host=localhost;dbname=app',
+        'user',
+        'pass',
+        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
+    );
+});
+
+// Define interface bindings
+$container->set(
+    UserRepositoryInterface::class,
+    fn($c) => new MySQLUserRepository($c->get(PDO::class))
+);
+
+// Auto-wire controller (resolves dependencies automatically)
+$controller = $container->get(UserController::class);</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 9.4 -->
+        <div class="lesson" id="lesson-4">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-9" data-lesson="lesson-4"></div>
+                <h2>Lesson 9.4: PHP 8+ Features</h2>
+            </div>
+            <div class="lesson-content">
+                <h3>Constructor Property Promotion</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">// PHP 7.x - verbose
+class User {
+    private string $name;
+    private string $email;
+
+    public function __construct(string $name, string $email) {
+        $this->name = $name;
+        $this->email = $email;
+    }
+}
+
+// PHP 8.0+ - concise
+class User {
+    public function __construct(
+        private string $name,
+        private string $email,
+        public readonly int $id = 0  // readonly in PHP 8.1+
+    ) {}
+}</code></pre>
+                </div>
+
+                <h3>Named Arguments</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">// Order doesn't matter with named arguments
+$user = new User(
+    email: 'john@example.com',
+    name: 'John Doe',
+    id: 1
+);
+
+// Skip optional parameters
+htmlspecialchars($string, double_encode: false);</code></pre>
+                </div>
+
+                <h3>Match Expression</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">// switch statement
+switch ($status) {
+    case 200:
+        $text = 'OK';
+        break;
+    case 404:
+        $text = 'Not Found';
+        break;
+    default:
+        $text = 'Unknown';
+}
+
+// match expression - cleaner, returns value
+$text = match($status) {
+    200 => 'OK',
+    201 => 'Created',
+    400, 422 => 'Bad Request',  // Multiple values
+    404 => 'Not Found',
+    500 => 'Server Error',
+    default => 'Unknown'
+};</code></pre>
+                </div>
+
+                <h3>Nullsafe Operator</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">// Before PHP 8.0
+$country = null;
+if ($user !== null) {
+    $address = $user->getAddress();
+    if ($address !== null) {
+        $country = $address->getCountry();
+    }
+}
+
+// PHP 8.0+ nullsafe operator
+$country = $user?->getAddress()?->getCountry()?->getName();</code></pre>
+                </div>
+
+                <h3>Union and Intersection Types</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">// Union types (PHP 8.0)
+function process(int|string $input): int|float {
+    return is_string($input) ? strlen($input) : $input * 2;
+}
+
+// Intersection types (PHP 8.1)
+function render(Renderable&Cacheable $item): string {
+    return $item->render();
+}
+
+// DNF types (PHP 8.2)
+function handle((Renderable&Cacheable)|null $item): void {
+    // ...
+}</code></pre>
+                </div>
+
+                <h3>Attributes (PHP 8.0)</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">#[Attribute]
+class Route {
+    public function __construct(
+        public string $path,
+        public array $methods = ['GET']
+    ) {}
+}
+
+class UserController {
+    #[Route('/users', methods: ['GET'])]
+    public function index(): Response {
+        // ...
+    }
+
+    #[Route('/users/{id}', methods: ['GET'])]
+    public function show(int $id): Response {
+        // ...
+    }
+}
+
+// Read attributes via reflection
+$reflection = new ReflectionMethod(UserController::class, 'index');
+$attributes = $reflection->getAttributes(Route::class);
+
+foreach ($attributes as $attribute) {
+    $route = $attribute->newInstance();
+    echo $route->path;  // /users
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz -->
+        <div class="quiz-section">
+            <h3>Module 9 Quiz</h3>
+            <div class="quiz-question">
+                <p>What PHP 8.0 feature allows you to skip required constructor property assignment?</p>
+                <div class="quiz-options">
+                    <label class="quiz-option" data-correct="true"><input type="radio" name="q1"><span class="quiz-radio"></span><span>Constructor Property Promotion</span></label>
+                    <label class="quiz-option" data-correct="false"><input type="radio" name="q1"><span class="quiz-radio"></span><span>Named Arguments</span></label>
+                    <label class="quiz-option" data-correct="false"><input type="radio" name="q1"><span class="quiz-radio"></span><span>Nullsafe Operator</span></label>
+                </div>
+                <div class="quiz-feedback" data-explanation="Constructor Property Promotion lets you declare and assign properties directly in the constructor signature, eliminating boilerplate code."></div>
+                <button class="btn btn-primary btn-sm quiz-submit">Check Answer</button>
+            </div>
+        </div>
+
+        <div class="notes-section">
+            <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>Your Notes</h3>
+            <textarea class="notes-textarea" data-module="module-9" placeholder="Take notes for this module..."></textarea>
+            <div class="notes-status"></div>
+        </div>
+
+        <div class="module-nav">
+            <a href="module-8.html" class="module-nav-link prev">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                <div><div class="label">Previous</div><div class="title">PHPUnit Testing</div></div>
+            </a>
+            <a href="module-10.html" class="module-nav-link next">
+                <div><div class="label">Next Module</div><div class="title">Building a Complete Project</div></div>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+        </div>
+    </div>
+
+    <footer class="footer"><div class="footer-content"><p style="color: var(--text-muted);">PHP Excellence Learning Course</p></div></footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-php.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/progress.js"></script>
+    <script src="../js/notes.js"></script>
+</body>
+</html>

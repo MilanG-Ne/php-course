@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 8: PHPUnit Testing - PHP Excellence Course</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body data-module="module-8">
+    <header class="header">
+        <div class="header-content">
+            <a href="../index.html" class="logo"><div class="logo-icon">PHP</div><span>PHP Excellence</span></a>
+            <nav class="header-nav">
+                <a href="../index.html" class="nav-link">Course</a>
+                <a href="../cheatsheets/phpunit.html" class="nav-link">Cheatsheets</a>
+                <button class="theme-toggle" aria-label="Toggle theme">
+                    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <section class="module-header">
+        <div class="module-header-content">
+            <div class="breadcrumb"><a href="../index.html">Course</a><span>/</span><span>Module 8</span></div>
+            <h1>PHPUnit Testing</h1>
+            <div class="module-meta"><span>5 Lessons</span><span>Intermediate</span></div>
+        </div>
+    </section>
+
+    <div class="module-content">
+        <div class="learning-objectives">
+            <h3>Learning Objectives</h3>
+            <ul>
+                <li>Understand why testing matters</li>
+                <li>Write effective unit tests with PHPUnit</li>
+                <li>Use mocks and test doubles</li>
+                <li>Test database code safely</li>
+                <li>Practice Test-Driven Development</li>
+            </ul>
+        </div>
+
+        <!-- Lesson 8.1 -->
+        <div class="lesson" id="lesson-1">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-8" data-lesson="lesson-1"></div>
+                <h2>Lesson 8.1: Introduction to Unit Testing</h2>
+            </div>
+            <div class="lesson-content">
+                <h3>Why Test?</h3>
+                <ul>
+                    <li><strong>Confidence</strong> - Know your code works before deployment</li>
+                    <li><strong>Refactoring</strong> - Change code without fear of breaking things</li>
+                    <li><strong>Documentation</strong> - Tests show how code should be used</li>
+                    <li><strong>Design</strong> - Writing tests forces better code design</li>
+                </ul>
+
+                <h3>Installing PHPUnit</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">BASH</span></div>
+                    <pre class="language-php><code class="language-bash"># Install PHPUnit via Composer
+composer require --dev phpunit/phpunit
+
+# Verify installation
+./vendor/bin/phpunit --version</code></pre>
+                </div>
+
+                <h3>PHPUnit Configuration</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">XML</span></div>
+                    <pre class="language-php><code class="language-xml">&lt;!-- phpunit.xml --&gt;
+&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;phpunit bootstrap="vendor/autoload.php"
+         colors="true"
+         stopOnFailure="false"&gt;
+    &lt;testsuites&gt;
+        &lt;testsuite name="Unit"&gt;
+            &lt;directory&gt;tests/Unit&lt;/directory&gt;
+        &lt;/testsuite&gt;
+        &lt;testsuite name="Integration"&gt;
+            &lt;directory&gt;tests/Integration&lt;/directory&gt;
+        &lt;/testsuite&gt;
+    &lt;/testsuites&gt;
+    &lt;source&gt;
+        &lt;include&gt;
+            &lt;directory&gt;src&lt;/directory&gt;
+        &lt;/include&gt;
+    &lt;/source&gt;
+&lt;/phpunit&gt;</code></pre>
+                </div>
+
+                <h3>Your First Test</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">&lt;?php
+// tests/Unit/CalculatorTest.php
+namespace Tests\Unit;
+
+use PHPUnit\Framework\TestCase;
+use App\Calculator;
+
+class CalculatorTest extends TestCase
+{
+    public function testAdditionReturnsCorrectSum(): void
+    {
+        // Arrange
+        $calc = new Calculator();
+
+        // Act
+        $result = $calc->add(2, 3);
+
+        // Assert
+        $this->assertEquals(5, $result);
+    }
+
+    public function testDivisionByZeroThrowsException(): void
+    {
+        $calc = new Calculator();
+
+        $this->expectException(\DivisionByZeroError::class);
+
+        $calc->divide(10, 0);
+    }
+}
+
+// Run tests
+// ./vendor/bin/phpunit</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 8.2 -->
+        <div class="lesson" id="lesson-2">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-8" data-lesson="lesson-2"></div>
+                <h2>Lesson 8.2: Writing Good Tests</h2>
+            </div>
+            <div class="lesson-content">
+                <h3>Arrange, Act, Assert (AAA)</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">&lt;?php
+class UserTest extends TestCase
+{
+    public function testSetEmailWithValidEmailSetsTheEmail(): void
+    {
+        // Arrange - Set up test data
+        $user = new User();
+
+        // Act - Perform the action
+        $user->setEmail('test@example.com');
+
+        // Assert - Check the result
+        $this->assertEquals('test@example.com', $user->getEmail());
+    }
+
+    public function testSetEmailWithInvalidEmailThrowsException(): void
+    {
+        // Arrange
+        $user = new User();
+
+        // Assert (for exceptions, assert comes before act)
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Invalid email');
+
+        // Act
+        $user->setEmail('not-an-email');
+    }
+}</code></pre>
+                </div>
+
+                <h3>Data Providers</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">&lt;?php
+class EmailValidationTest extends TestCase
+{
+    /**
+     * @dataProvider invalidEmailProvider
+     */
+    public function testSetEmailRejectsInvalidEmails(string $invalidEmail): void
+    {
+        $user = new User();
+
+        $this->expectException(\InvalidArgumentException::class);
+        $user->setEmail($invalidEmail);
+    }
+
+    public static function invalidEmailProvider(): array
+    {
+        return [
+            'empty string' => [''],
+            'no at symbol' => ['testexample.com'],
+            'no domain' => ['test@'],
+            'spaces' => ['test @example.com'],
+            'multiple at' => ['test@@example.com'],
+        ];
+    }
+
+    /**
+     * @dataProvider validEmailProvider
+     */
+    public function testSetEmailAcceptsValidEmails(string $validEmail): void
+    {
+        $user = new User();
+        $user->setEmail($validEmail);
+
+        $this->assertEquals($validEmail, $user->getEmail());
+    }
+
+    public static function validEmailProvider(): array
+    {
+        return [
+            'simple email' => ['test@example.com'],
+            'with plus' => ['test+tag@example.com'],
+            'subdomain' => ['user@mail.example.com'],
+        ];
+    }
+}</code></pre>
+                </div>
+
+                <h3>Common Assertions</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">// Equality
+$this->assertEquals($expected, $actual);
+$this->assertSame($expected, $actual);  // Strict type comparison
+$this->assertNotEquals($expected, $actual);
+
+// Boolean
+$this->assertTrue($condition);
+$this->assertFalse($condition);
+
+// Null
+$this->assertNull($value);
+$this->assertNotNull($value);
+
+// Arrays
+$this->assertCount(3, $array);
+$this->assertContains($item, $array);
+$this->assertArrayHasKey('key', $array);
+$this->assertEmpty($array);
+
+// Types
+$this->assertInstanceOf(User::class, $object);
+$this->assertIsArray($value);
+$this->assertIsString($value);
+
+// Strings
+$this->assertStringContainsString('needle', $haystack);
+$this->assertMatchesRegularExpression('/pattern/', $string);</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 8.3 -->
+        <div class="lesson" id="lesson-3">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-8" data-lesson="lesson-3"></div>
+                <h2>Lesson 8.3: Mocking and Test Doubles</h2>
+            </div>
+            <div class="lesson-content">
+                <p>Mocks replace real dependencies with controlled test doubles. This isolates the code under test.</p>
+
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">&lt;?php
+class OrderServiceTest extends TestCase
+{
+    public function testPlaceOrderReducesProductStock(): void
+    {
+        // Create mock repositories
+        $productRepo = $this->createMock(ProductRepositoryInterface::class);
+        $orderRepo = $this->createMock(OrderRepositoryInterface::class);
+
+        // Set up mock behavior
+        $product = new Product(1, 'Widget', new Money(10.00), 5);
+
+        $productRepo->method('find')
+            ->with(1)
+            ->willReturn($product);
+
+        // Expect save to be called with reduced stock
+        $productRepo->expects($this->once())
+            ->method('save')
+            ->with($this->callback(function ($p) {
+                return $p->getStock() === 3;  // 5 - 2 = 3
+            }));
+
+        // Test
+        $service = new OrderService($productRepo, $orderRepo);
+        $service->placeOrder([
+            ['product_id' => 1, 'quantity' => 2]
+        ]);
+    }
+
+    public function testPlaceOrderFailsWithInsufficientStock(): void
+    {
+        $productRepo = $this->createMock(ProductRepositoryInterface::class);
+        $orderRepo = $this->createMock(OrderRepositoryInterface::class);
+
+        $product = new Product(1, 'Widget', new Money(10.00), 2);
+
+        $productRepo->method('find')->willReturn($product);
+
+        // Save should never be called
+        $orderRepo->expects($this->never())->method('save');
+
+        $service = new OrderService($productRepo, $orderRepo);
+
+        $this->expectException(InsufficientStockException::class);
+        $service->placeOrder([
+            ['product_id' => 1, 'quantity' => 5]  // Only 2 in stock
+        ]);
+    }
+}</code></pre>
+                </div>
+
+                <h3>Stubs vs Mocks</h3>
+                <div class="info-box info">
+                    <div class="info-box-title">Stub vs Mock</div>
+                    <p><strong>Stub:</strong> Provides canned answers to calls (<code>willReturn</code>)<br>
+                    <strong>Mock:</strong> Verifies interactions happened (<code>expects</code>)</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 8.4 -->
+        <div class="lesson" id="lesson-4">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-8" data-lesson="lesson-4"></div>
+                <h2>Lesson 8.4: Testing Database Code</h2>
+            </div>
+            <div class="lesson-content">
+                <p>Use in-memory SQLite databases for fast, isolated tests.</p>
+
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">&lt;?php
+class UserRepositoryTest extends TestCase
+{
+    private PDO $pdo;
+    private UserRepository $repo;
+
+    protected function setUp(): void
+    {
+        // In-memory SQLite database
+        $this->pdo = new PDO('sqlite::memory:');
+        $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+        // Create schema
+        $this->pdo->exec('
+            CREATE TABLE users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                email TEXT NOT NULL UNIQUE,
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP
+            )
+        ');
+
+        $this->repo = new UserRepository($this->pdo);
+    }
+
+    public function testSaveInsertsNewUser(): void
+    {
+        $user = new User(null, 'John Doe', 'john@example.com');
+
+        $this->repo->save($user);
+
+        $this->assertNotNull($user->getId());
+        $this->assertEquals(1, $user->getId());
+    }
+
+    public function testFindByEmailReturnsUser(): void
+    {
+        // Arrange
+        $user = new User(null, 'Jane Doe', 'jane@example.com');
+        $this->repo->save($user);
+
+        // Act
+        $found = $this->repo->findByEmail('jane@example.com');
+
+        // Assert
+        $this->assertNotNull($found);
+        $this->assertEquals('Jane Doe', $found->getName());
+    }
+
+    public function testFindByEmailReturnsNullForUnknownEmail(): void
+    {
+        $found = $this->repo->findByEmail('unknown@example.com');
+
+        $this->assertNull($found);
+    }
+
+    public function testDeleteRemovesUser(): void
+    {
+        $user = new User(null, 'Delete Me', 'delete@example.com');
+        $this->repo->save($user);
+
+        $this->repo->delete($user);
+
+        $this->assertNull($this->repo->find($user->getId()));
+    }
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 8.5 -->
+        <div class="lesson" id="lesson-5">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-8" data-lesson="lesson-5"></div>
+                <h2>Lesson 8.5: Test-Driven Development (TDD)</h2>
+            </div>
+            <div class="lesson-content">
+                <h3>The Red-Green-Refactor Cycle</h3>
+                <ol>
+                    <li><strong>RED</strong> - Write a failing test</li>
+                    <li><strong>GREEN</strong> - Write minimal code to pass</li>
+                    <li><strong>REFACTOR</strong> - Improve code, keeping tests green</li>
+                </ol>
+
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">&lt;?php
+// Step 1: RED - Write failing test first
+class PasswordValidatorTest extends TestCase
+{
+    public function testPasswordMustBeAtLeast8Characters(): void
+    {
+        $validator = new PasswordValidator();
+
+        $this->assertFalse($validator->isValid('short'));
+    }
+
+    public function testPasswordWithMinimumLengthIsValid(): void
+    {
+        $validator = new PasswordValidator();
+
+        $this->assertTrue($validator->isValid('password'));
+    }
+}
+
+// Step 2: GREEN - Write minimal code to pass
+class PasswordValidator
+{
+    public function isValid(string $password): bool
+    {
+        return strlen($password) >= 8;
+    }
+}
+
+// Step 3: Add more tests, refactor as needed
+public function testPasswordMustContainNumber(): void
+{
+    $validator = new PasswordValidator();
+
+    $this->assertFalse($validator->isValid('password'));
+    $this->assertTrue($validator->isValid('password1'));
+}
+
+// Update implementation
+class PasswordValidator
+{
+    public function isValid(string $password): bool
+    {
+        if (strlen($password) < 8) {
+            return false;
+        }
+
+        if (!preg_match('/[0-9]/', $password)) {
+            return false;
+        }
+
+        return true;
+    }
+}</code></pre>
+                </div>
+
+                <div class="info-box tip">
+                    <div class="info-box-title">TDD Benefits</div>
+                    <p>TDD forces you to think about the interface before implementation, resulting in cleaner APIs. You also end up with 100% test coverage for the features you implement.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz -->
+        <div class="quiz-section">
+            <h3>Module 8 Quiz</h3>
+            <div class="quiz-question">
+                <p>What are the three steps of the TDD cycle?</p>
+                <div class="quiz-options">
+                    <label class="quiz-option" data-correct="false"><input type="radio" name="q1"><span class="quiz-radio"></span><span>Write, Test, Deploy</span></label>
+                    <label class="quiz-option" data-correct="true"><input type="radio" name="q1"><span class="quiz-radio"></span><span>Red, Green, Refactor</span></label>
+                    <label class="quiz-option" data-correct="false"><input type="radio" name="q1"><span class="quiz-radio"></span><span>Plan, Code, Review</span></label>
+                </div>
+                <div class="quiz-feedback" data-explanation="TDD follows Red (failing test), Green (make it pass), Refactor (improve code). This cycle ensures you only write code that's tested."></div>
+                <button class="btn btn-primary btn-sm quiz-submit">Check Answer</button>
+            </div>
+        </div>
+
+        <div class="notes-section">
+            <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>Your Notes</h3>
+            <textarea class="notes-textarea" data-module="module-8" placeholder="Take notes for this module..."></textarea>
+            <div class="notes-status"></div>
+        </div>
+
+        <div class="module-nav">
+            <a href="module-7.html" class="module-nav-link prev">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                <div><div class="label">Previous</div><div class="title">Security Best Practices</div></div>
+            </a>
+            <a href="module-9.html" class="module-nav-link next">
+                <div><div class="label">Next Module</div><div class="title">Advanced Topics</div></div>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+        </div>
+    </div>
+
+    <footer class="footer"><div class="footer-content"><p style="color: var(--text-muted);">PHP Excellence Learning Course</p></div></footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-php.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/progress.js"></script>
+    <script src="../js/notes.js"></script>
+</body>
+</html>

@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 10: Building a Complete Project - PHP Excellence Course</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body data-module="module-10">
+    <header class="header">
+        <div class="header-content">
+            <a href="../index.html" class="logo"><div class="logo-icon">PHP</div><span>PHP Excellence</span></a>
+            <nav class="header-nav">
+                <a href="../index.html" class="nav-link">Course</a>
+                <a href="../cheatsheets/oop.html" class="nav-link">Cheatsheets</a>
+                <button class="theme-toggle" aria-label="Toggle theme">
+                    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <section class="module-header">
+        <div class="module-header-content">
+            <div class="breadcrumb"><a href="../index.html">Course</a><span>/</span><span>Module 10</span></div>
+            <h1>Building a Complete Project</h1>
+            <div class="module-meta"><span>3 Lessons</span><span>Capstone</span></div>
+        </div>
+    </section>
+
+    <div class="module-content">
+        <div class="learning-objectives">
+            <h3>Learning Objectives</h3>
+            <ul>
+                <li>Apply all concepts learned in a real project</li>
+                <li>Build a Task Manager with authentication</li>
+                <li>Implement CRUD operations with proper security</li>
+                <li>Write tests for critical functionality</li>
+            </ul>
+        </div>
+
+        <!-- Lesson 10.1 -->
+        <div class="lesson" id="lesson-1">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-10" data-lesson="lesson-1"></div>
+                <h2>Lesson 10.1: Project Requirements</h2>
+            </div>
+            <div class="lesson-content">
+                <h3>Task Manager Application</h3>
+                <p>We'll build a complete Task Manager that demonstrates everything learned in this course:</p>
+
+                <h4>Features</h4>
+                <ul>
+                    <li><strong>User Registration & Login</strong> - Secure authentication with password hashing</li>
+                    <li><strong>Task CRUD</strong> - Create, read, update, delete tasks</li>
+                    <li><strong>Task Categories</strong> - Organize tasks by category</li>
+                    <li><strong>Due Dates</strong> - Track deadlines</li>
+                    <li><strong>Status Tracking</strong> - Mark tasks as pending, in progress, completed</li>
+                </ul>
+
+                <h4>Architecture</h4>
+                <ul>
+                    <li>MVC structure (from Module 5)</li>
+                    <li>Repository pattern for data access (Module 3)</li>
+                    <li>Dependency injection (Module 3)</li>
+                    <li>Prepared statements for security (Module 6)</li>
+                    <li>CSRF protection (Module 7)</li>
+                    <li>Input validation (Module 7)</li>
+                    <li>PHPUnit tests (Module 8)</li>
+                </ul>
+
+                <h3>Project Structure</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">BASH</span></div>
+                    <pre class="language-php><code class="language-bash">task-manager/
+├── public/
+│   └── index.php
+├── src/
+│   ├── Controller/
+│   │   ├── AuthController.php
+│   │   ├── TaskController.php
+│   │   └── HomeController.php
+│   ├── Model/
+│   │   ├── Entity/
+│   │   │   ├── User.php
+│   │   │   └── Task.php
+│   │   ├── Repository/
+│   │   │   ├── UserRepository.php
+│   │   │   └── TaskRepository.php
+│   │   └── Service/
+│   │       ├── AuthService.php
+│   │       └── TaskService.php
+│   ├── Core/
+│   │   ├── Router.php
+│   │   ├── Request.php
+│   │   ├── Response.php
+│   │   ├── View.php
+│   │   ├── Session.php
+│   │   └── Container.php
+│   └── Middleware/
+│       └── AuthMiddleware.php
+├── views/
+│   ├── layouts/main.php
+│   ├── auth/login.php
+│   ├── auth/register.php
+│   └── tasks/
+│       ├── index.php
+│       ├── create.php
+│       └── edit.php
+├── config/
+│   ├── routes.php
+│   └── container.php
+├── tests/
+│   ├── Unit/
+│   └── Integration/
+├── migrations/
+├── composer.json
+└── phpunit.xml</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 10.2 -->
+        <div class="lesson" id="lesson-2">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-10" data-lesson="lesson-2"></div>
+                <h2>Lesson 10.2: Step-by-Step Implementation</h2>
+            </div>
+            <div class="lesson-content">
+                <h3>Step 1: Database Schema</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">SQL</span></div>
+                    <pre class="language-php><code class="language-sql">-- migrations/001_create_users.sql
+CREATE TABLE users (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- migrations/002_create_tasks.sql
+CREATE TABLE tasks (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNSIGNED NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    description TEXT,
+    status ENUM('pending', 'in_progress', 'completed') DEFAULT 'pending',
+    due_date DATE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;</code></pre>
+                </div>
+
+                <h3>Step 2: User Entity</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">&lt;?php
+namespace App\Model\Entity;
+
+class User
+{
+    public function __construct(
+        private ?int $id,
+        private string $email,
+        private string $passwordHash,
+        private string $name
+    ) {}
+
+    public static function create(string $email, string $password, string $name): self
+    {
+        return new self(
+            null,
+            $email,
+            password_hash($password, PASSWORD_DEFAULT),
+            $name
+        );
+    }
+
+    public function verifyPassword(string $password): bool
+    {
+        return password_verify($password, $this->passwordHash);
+    }
+
+    public function getId(): ?int { return $this->id; }
+    public function getEmail(): string { return $this->email; }
+    public function getName(): string { return $this->name; }
+    public function getPasswordHash(): string { return $this->passwordHash; }
+
+    public function setId(int $id): void { $this->id = $id; }
+}</code></pre>
+                </div>
+
+                <h3>Step 3: Task Entity</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">&lt;?php
+namespace App\Model\Entity;
+
+class Task
+{
+    public const STATUS_PENDING = 'pending';
+    public const STATUS_IN_PROGRESS = 'in_progress';
+    public const STATUS_COMPLETED = 'completed';
+
+    public function __construct(
+        private ?int $id,
+        private int $userId,
+        private string $title,
+        private ?string $description = null,
+        private string $status = self::STATUS_PENDING,
+        private ?\DateTimeInterface $dueDate = null
+    ) {}
+
+    public function markComplete(): void
+    {
+        $this->status = self::STATUS_COMPLETED;
+    }
+
+    public function isOverdue(): bool
+    {
+        if (!$this->dueDate || $this->status === self::STATUS_COMPLETED) {
+            return false;
+        }
+        return $this->dueDate < new \DateTime('today');
+    }
+
+    public function getId(): ?int { return $this->id; }
+    public function getUserId(): int { return $this->userId; }
+    public function getTitle(): string { return $this->title; }
+    public function getDescription(): ?string { return $this->description; }
+    public function getStatus(): string { return $this->status; }
+    public function getDueDate(): ?\DateTimeInterface { return $this->dueDate; }
+
+    public function setId(int $id): void { $this->id = $id; }
+}</code></pre>
+                </div>
+
+                <h3>Step 4: Authentication Service</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">&lt;?php
+namespace App\Model\Service;
+
+use App\Model\Entity\User;
+use App\Model\Repository\UserRepository;
+use App\Exception\AuthenticationException;
+use App\Exception\ValidationException;
+
+class AuthService
+{
+    public function __construct(
+        private UserRepository $userRepo,
+        private Session $session
+    ) {}
+
+    public function register(string $email, string $password, string $name): User
+    {
+        // Validate
+        $errors = [];
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors['email'] = 'Invalid email address';
+        }
+        if ($this->userRepo->findByEmail($email)) {
+            $errors['email'] = 'Email already registered';
+        }
+        if (strlen($password) < 8) {
+            $errors['password'] = 'Password must be at least 8 characters';
+        }
+        if (empty(trim($name))) {
+            $errors['name'] = 'Name is required';
+        }
+
+        if (!empty($errors)) {
+            throw new ValidationException($errors);
+        }
+
+        $user = User::create($email, $password, $name);
+        $this->userRepo->save($user);
+
+        return $user;
+    }
+
+    public function login(string $email, string $password): User
+    {
+        $user = $this->userRepo->findByEmail($email);
+
+        if (!$user || !$user->verifyPassword($password)) {
+            throw new AuthenticationException('Invalid email or password');
+        }
+
+        $this->session->set('user_id', $user->getId());
+        $this->session->regenerate();
+
+        return $user;
+    }
+
+    public function logout(): void
+    {
+        $this->session->destroy();
+    }
+
+    public function getCurrentUser(): ?User
+    {
+        $userId = $this->session->get('user_id');
+        return $userId ? $this->userRepo->find($userId) : null;
+    }
+}</code></pre>
+                </div>
+
+                <h3>Step 5: Task Controller</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">&lt;?php
+namespace App\Controller;
+
+use App\Core\{Request, Response, View};
+use App\Model\Service\TaskService;
+use App\Model\Entity\Task;
+
+class TaskController
+{
+    public function __construct(
+        private TaskService $taskService,
+        private View $view,
+        private int $userId  // Injected by auth middleware
+    ) {}
+
+    public function index(): Response
+    {
+        $tasks = $this->taskService->getTasksForUser($this->userId);
+
+        return new Response($this->view->render('tasks/index', [
+            'tasks' => $tasks
+        ]));
+    }
+
+    public function create(Request $request): Response
+    {
+        if ($request->getMethod() === 'POST') {
+            $task = $this->taskService->createTask(
+                $this->userId,
+                $request->post('title'),
+                $request->post('description'),
+                $request->post('due_date') ?: null
+            );
+
+            return Response::redirect('/tasks');
+        }
+
+        return new Response($this->view->render('tasks/create'));
+    }
+
+    public function update(Request $request, int $id): Response
+    {
+        $task = $this->taskService->getTask($id, $this->userId);
+
+        if (!$task) {
+            return new Response('Task not found', 404);
+        }
+
+        if ($request->getMethod() === 'POST') {
+            $this->taskService->updateTask(
+                $id,
+                $this->userId,
+                $request->post('title'),
+                $request->post('description'),
+                $request->post('status'),
+                $request->post('due_date') ?: null
+            );
+
+            return Response::redirect('/tasks');
+        }
+
+        return new Response($this->view->render('tasks/edit', [
+            'task' => $task
+        ]));
+    }
+
+    public function delete(Request $request, int $id): Response
+    {
+        $this->taskService->deleteTask($id, $this->userId);
+        return Response::redirect('/tasks');
+    }
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 10.3 -->
+        <div class="lesson" id="lesson-3">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-10" data-lesson="lesson-3"></div>
+                <h2>Lesson 10.3: Code Review and Best Practices</h2>
+            </div>
+            <div class="lesson-content">
+                <h3>Common Mistakes to Avoid</h3>
+                <ul>
+                    <li><strong>No input validation</strong> - Always validate user input</li>
+                    <li><strong>SQL injection</strong> - Always use prepared statements</li>
+                    <li><strong>XSS vulnerabilities</strong> - Always escape output</li>
+                    <li><strong>Missing CSRF protection</strong> - Protect all POST forms</li>
+                    <li><strong>Plain text passwords</strong> - Always hash with password_hash()</li>
+                    <li><strong>Fat controllers</strong> - Move logic to services</li>
+                    <li><strong>No tests</strong> - Test critical business logic</li>
+                </ul>
+
+                <h3>Testing Critical Paths</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">&lt;?php
+class AuthServiceTest extends TestCase
+{
+    public function testRegisterCreatesUser(): void
+    {
+        $userRepo = new InMemoryUserRepository();
+        $session = new TestSession();
+        $service = new AuthService($userRepo, $session);
+
+        $user = $service->register('test@example.com', 'password123', 'Test User');
+
+        $this->assertNotNull($user->getId());
+        $this->assertEquals('test@example.com', $user->getEmail());
+    }
+
+    public function testRegisterWithExistingEmailFails(): void
+    {
+        $userRepo = new InMemoryUserRepository();
+        $session = new TestSession();
+        $service = new AuthService($userRepo, $session);
+
+        $service->register('test@example.com', 'password123', 'Test User');
+
+        $this->expectException(ValidationException::class);
+        $service->register('test@example.com', 'password456', 'Another User');
+    }
+
+    public function testLoginWithValidCredentials(): void
+    {
+        $userRepo = new InMemoryUserRepository();
+        $session = new TestSession();
+        $service = new AuthService($userRepo, $session);
+
+        $service->register('test@example.com', 'password123', 'Test');
+        $user = $service->login('test@example.com', 'password123');
+
+        $this->assertNotNull($session->get('user_id'));
+        $this->assertEquals($user->getId(), $session->get('user_id'));
+    }
+
+    public function testLoginWithInvalidCredentialsFails(): void
+    {
+        $userRepo = new InMemoryUserRepository();
+        $session = new TestSession();
+        $service = new AuthService($userRepo, $session);
+
+        $service->register('test@example.com', 'password123', 'Test');
+
+        $this->expectException(AuthenticationException::class);
+        $service->login('test@example.com', 'wrongpassword');
+    }
+}</code></pre>
+                </div>
+
+                <h3>Further Learning Resources</h3>
+                <ul>
+                    <li><a href="https://www.php.net/manual/" target="_blank">PHP Documentation</a> - Official PHP manual</li>
+                    <li><a href="https://phptherightway.com/" target="_blank">PHP The Right Way</a> - Best practices guide</li>
+                    <li><a href="https://www.php-fig.org/psr/" target="_blank">PHP-FIG PSR Standards</a> - Coding standards</li>
+                    <li><a href="https://phpunit.de/documentation.html" target="_blank">PHPUnit Documentation</a> - Testing framework</li>
+                    <li><a href="https://cheatsheetseries.owasp.org/" target="_blank">OWASP Cheat Sheets</a> - Security best practices</li>
+                </ul>
+
+                <div class="info-box tip">
+                    <div class="info-box-title">Congratulations!</div>
+                    <p>You've completed the PHP Excellence course! You now have the skills to build professional, secure, testable PHP applications. Keep practicing and building projects to solidify your knowledge.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz -->
+        <div class="quiz-section">
+            <h3>Final Quiz</h3>
+            <div class="quiz-question">
+                <p>What's the recommended way to structure business logic in an MVC application?</p>
+                <div class="quiz-options">
+                    <label class="quiz-option" data-correct="false"><input type="radio" name="q1"><span class="quiz-radio"></span><span>Put all logic in controllers</span></label>
+                    <label class="quiz-option" data-correct="false"><input type="radio" name="q1"><span class="quiz-radio"></span><span>Put all logic in views</span></label>
+                    <label class="quiz-option" data-correct="true"><input type="radio" name="q1"><span class="quiz-radio"></span><span>Use service classes in the Model layer</span></label>
+                </div>
+                <div class="quiz-feedback" data-explanation="Business logic belongs in Service classes within the Model layer. Controllers should be thin, only handling HTTP concerns and delegating to services."></div>
+                <button class="btn btn-primary btn-sm quiz-submit">Check Answer</button>
+            </div>
+        </div>
+
+        <div class="notes-section">
+            <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>Your Notes</h3>
+            <textarea class="notes-textarea" data-module="module-10" placeholder="Take notes for this module..."></textarea>
+            <div class="notes-status"></div>
+        </div>
+
+        <div class="module-nav">
+            <a href="module-9.html" class="module-nav-link prev">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                <div><div class="label">Previous</div><div class="title">Advanced Topics</div></div>
+            </a>
+            <a href="../index.html" class="module-nav-link next">
+                <div><div class="label">Back to</div><div class="title">Course Home</div></div>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+        </div>
+    </div>
+
+    <footer class="footer"><div class="footer-content"><p style="color: var(--text-muted);">PHP Excellence Learning Course</p></div></footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-php.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-sql.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/progress.js"></script>
+    <script src="../js/notes.js"></script>
+</body>
+</html>

@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 3: Design Patterns - PHP Excellence Course</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body data-module="module-3">
+    <header class="header">
+        <div class="header-content">
+            <a href="../index.html" class="logo"><div class="logo-icon">PHP</div><span>PHP Excellence</span></a>
+            <nav class="header-nav">
+                <a href="../index.html" class="nav-link">Course</a>
+                <a href="../cheatsheets/patterns.html" class="nav-link">Cheatsheets</a>
+                <button class="theme-toggle" aria-label="Toggle theme">
+                    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <section class="module-header">
+        <div class="module-header-content">
+            <div class="breadcrumb"><a href="../index.html">Course</a><span>/</span><span>Module 3</span></div>
+            <h1>Design Patterns</h1>
+            <div class="module-meta"><span>5 Lessons</span><span>Intermediate</span></div>
+        </div>
+    </section>
+
+    <div class="module-content">
+        <div class="learning-objectives">
+            <h3>Learning Objectives</h3>
+            <ul>
+                <li>Understand what design patterns are and when to use them</li>
+                <li>Implement the Factory pattern for object creation</li>
+                <li>Use the Repository pattern for data access</li>
+                <li>Apply Dependency Injection for testable code</li>
+                <li>Recognize other useful patterns: Strategy, Observer, Singleton</li>
+            </ul>
+        </div>
+
+        <!-- Lesson 3.1 -->
+        <div class="lesson" id="lesson-1">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-3" data-lesson="lesson-1"></div>
+                <h2>Lesson 3.1: Introduction to Design Patterns</h2>
+            </div>
+            <div class="lesson-content">
+                <p>Design patterns are proven solutions to common software design problems. They're not code to copy-paste, but templates for solving problems in specific contexts.</p>
+
+                <h3>Pattern Categories</h3>
+                <ul>
+                    <li><strong>Creational</strong> - Object creation (Factory, Singleton, Builder)</li>
+                    <li><strong>Structural</strong> - Object composition (Adapter, Decorator, Facade)</li>
+                    <li><strong>Behavioral</strong> - Object communication (Strategy, Observer, Command)</li>
+                </ul>
+
+                <div class="info-box warning">
+                    <div class="info-box-title">Don't Over-Engineer</div>
+                    <p>Patterns are tools, not goals. Don't force patterns where simple code works. A pattern should simplify your code, not add unnecessary complexity. If you're unsure whether to use a pattern, start simple and refactor when the need becomes clear.</p>
+                </div>
+
+                <h3>When Patterns Help</h3>
+                <ul>
+                    <li>When you see the same problem repeatedly</li>
+                    <li>When code becomes hard to test</li>
+                    <li>When changes ripple through the codebase</li>
+                    <li>When you need flexibility for future requirements</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Lesson 3.2 -->
+        <div class="lesson" id="lesson-2">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-3" data-lesson="lesson-2"></div>
+                <h2>Lesson 3.2: Factory Pattern</h2>
+            </div>
+            <div class="lesson-content">
+                <p>The Factory pattern encapsulates object creation logic. Instead of using <code>new</code> directly, you ask a factory to create objects for you.</p>
+
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">interface Logger {
+    public function log(string $message): void;
+}
+
+class FileLogger implements Logger {
+    public function __construct(private string $path) {}
+
+    public function log(string $message): void {
+        file_put_contents(
+            $this->path,
+            date('[Y-m-d H:i:s] ') . $message . PHP_EOL,
+            FILE_APPEND
+        );
+    }
+}
+
+class DatabaseLogger implements Logger {
+    public function __construct(private PDO $pdo) {}
+
+    public function log(string $message): void {
+        $stmt = $this->pdo->prepare(
+            'INSERT INTO logs (message, created_at) VALUES (?, NOW())'
+        );
+        $stmt->execute([$message]);
+    }
+}
+
+class ConsoleLogger implements Logger {
+    public function log(string $message): void {
+        echo "[LOG] $message\n";
+    }
+}
+
+// Factory class
+class LoggerFactory {
+    public function __construct(private ?PDO $pdo = null) {}
+
+    public function create(string $type): Logger {
+        return match($type) {
+            'file' => new FileLogger('/var/log/app.log'),
+            'database' => new DatabaseLogger($this->pdo ?? throw new RuntimeException('PDO required for database logger')),
+            'console' => new ConsoleLogger(),
+            default => throw new InvalidArgumentException("Unknown logger type: $type")
+        };
+    }
+}
+
+// Usage
+$factory = new LoggerFactory($pdo);
+$logger = $factory->create('file');
+$logger->log('User logged in');</code></pre>
+                </div>
+
+                <div class="info-box tip">
+                    <div class="info-box-title">Benefits of Factory Pattern</div>
+                    <p>1. Centralizes object creation logic<br>2. Easy to add new types without changing client code<br>3. Can return different implementations based on config or environment</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 3.3 -->
+        <div class="lesson" id="lesson-3">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-3" data-lesson="lesson-3"></div>
+                <h2>Lesson 3.3: Repository Pattern</h2>
+            </div>
+            <div class="lesson-content">
+                <p>The Repository pattern separates data access logic from business logic. It provides a collection-like interface for accessing domain objects.</p>
+
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">// Entity
+class User {
+    public function __construct(
+        private ?int $id,
+        private string $name,
+        private string $email
+    ) {}
+
+    public function getId(): ?int { return $this->id; }
+    public function getName(): string { return $this->name; }
+    public function getEmail(): string { return $this->email; }
+
+    public function setId(int $id): void { $this->id = $id; }
+}
+
+// Repository Interface
+interface UserRepositoryInterface {
+    public function find(int $id): ?User;
+    public function findByEmail(string $email): ?User;
+    public function findAll(): array;
+    public function save(User $user): void;
+    public function delete(User $user): void;
+}
+
+// MySQL Implementation
+class MySQLUserRepository implements UserRepositoryInterface {
+    public function __construct(private PDO $pdo) {}
+
+    public function find(int $id): ?User {
+        $stmt = $this->pdo->prepare('SELECT * FROM users WHERE id = ?');
+        $stmt->execute([$id]);
+        $data = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $data ? $this->hydrate($data) : null;
+    }
+
+    public function findByEmail(string $email): ?User {
+        $stmt = $this->pdo->prepare('SELECT * FROM users WHERE email = ?');
+        $stmt->execute([$email]);
+        $data = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $data ? $this->hydrate($data) : null;
+    }
+
+    public function findAll(): array {
+        $stmt = $this->pdo->query('SELECT * FROM users');
+        return array_map([$this, 'hydrate'], $stmt->fetchAll(PDO::FETCH_ASSOC));
+    }
+
+    public function save(User $user): void {
+        if ($user->getId() === null) {
+            $stmt = $this->pdo->prepare(
+                'INSERT INTO users (name, email) VALUES (?, ?)'
+            );
+            $stmt->execute([$user->getName(), $user->getEmail()]);
+            $user->setId((int) $this->pdo->lastInsertId());
+        } else {
+            $stmt = $this->pdo->prepare(
+                'UPDATE users SET name = ?, email = ? WHERE id = ?'
+            );
+            $stmt->execute([$user->getName(), $user->getEmail(), $user->getId()]);
+        }
+    }
+
+    public function delete(User $user): void {
+        $stmt = $this->pdo->prepare('DELETE FROM users WHERE id = ?');
+        $stmt->execute([$user->getId()]);
+    }
+
+    private function hydrate(array $data): User {
+        return new User($data['id'], $data['name'], $data['email']);
+    }
+}
+
+// In-Memory Implementation for Testing
+class InMemoryUserRepository implements UserRepositoryInterface {
+    private array $users = [];
+    private int $nextId = 1;
+
+    public function find(int $id): ?User {
+        return $this->users[$id] ?? null;
+    }
+
+    public function findByEmail(string $email): ?User {
+        foreach ($this->users as $user) {
+            if ($user->getEmail() === $email) {
+                return $user;
+            }
+        }
+        return null;
+    }
+
+    public function findAll(): array {
+        return array_values($this->users);
+    }
+
+    public function save(User $user): void {
+        if ($user->getId() === null) {
+            $user->setId($this->nextId++);
+        }
+        $this->users[$user->getId()] = $user;
+    }
+
+    public function delete(User $user): void {
+        unset($this->users[$user->getId()]);
+    }
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 3.4 -->
+        <div class="lesson" id="lesson-4">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-3" data-lesson="lesson-4"></div>
+                <h2>Lesson 3.4: Dependency Injection</h2>
+            </div>
+            <div class="lesson-content">
+                <p>Dependency Injection (DI) means passing dependencies to a class instead of creating them inside. This makes code testable and flexible.</p>
+
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">// BAD - Hard dependency, untestable
+class UserController {
+    public function show(int $id): string {
+        $pdo = new PDO('mysql:host=localhost;dbname=app', 'user', 'pass');
+        $repo = new MySQLUserRepository($pdo);  // Hardcoded!
+
+        $user = $repo->find($id);
+        return json_encode($user);
+    }
+}
+
+// GOOD - Dependencies injected via constructor
+class UserController {
+    public function __construct(
+        private UserRepositoryInterface $userRepo
+    ) {}
+
+    public function show(int $id): Response {
+        $user = $this->userRepo->find($id);
+
+        if (!$user) {
+            return new Response('User not found', 404);
+        }
+
+        return Response::json([
+            'id' => $user->getId(),
+            'name' => $user->getName(),
+            'email' => $user->getEmail()
+        ]);
+    }
+}
+
+// Production: inject real implementation
+$pdo = new PDO($dsn, $user, $pass);
+$controller = new UserController(new MySQLUserRepository($pdo));
+
+// Testing: inject fake implementation
+$testRepo = new InMemoryUserRepository();
+$testRepo->save(new User(null, 'Test', 'test@example.com'));
+$controller = new UserController($testRepo);
+// Now we can test without a database!</code></pre>
+                </div>
+
+                <h3>Types of Injection</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">// 1. Constructor Injection (Preferred)
+class OrderService {
+    public function __construct(
+        private ProductRepository $productRepo,
+        private PaymentGateway $paymentGateway,
+        private Mailer $mailer
+    ) {}
+}
+
+// 2. Setter Injection (For optional dependencies)
+class ReportGenerator {
+    private ?Logger $logger = null;
+
+    public function setLogger(Logger $logger): void {
+        $this->logger = $logger;
+    }
+
+    public function generate(): string {
+        $this->logger?->log('Generating report...');
+        // ...
+    }
+}
+
+// 3. Method Injection (For one-time use)
+class DataExporter {
+    public function export(array $data, Formatter $formatter): string {
+        return $formatter->format($data);
+    }
+}</code></pre>
+                </div>
+
+                <div class="info-box tip">
+                    <div class="info-box-title">Constructor Injection is King</div>
+                    <p>Prefer constructor injection for required dependencies. It makes dependencies explicit and ensures the object is always in a valid state after construction.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 3.5 -->
+        <div class="lesson" id="lesson-5">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-3" data-lesson="lesson-5"></div>
+                <h2>Lesson 3.5: Other Useful Patterns</h2>
+            </div>
+            <div class="lesson-content">
+                <h3>Strategy Pattern</h3>
+                <p>Define a family of algorithms and make them interchangeable at runtime.</p>
+
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">interface PaymentStrategy {
+    public function pay(float $amount): bool;
+    public function getName(): string;
+}
+
+class CreditCardPayment implements PaymentStrategy {
+    public function __construct(
+        private string $cardNumber,
+        private string $cvv
+    ) {}
+
+    public function pay(float $amount): bool {
+        // Process credit card payment
+        return true;
+    }
+
+    public function getName(): string {
+        return 'Credit Card';
+    }
+}
+
+class PayPalPayment implements PaymentStrategy {
+    public function __construct(private string $email) {}
+
+    public function pay(float $amount): bool {
+        // Process PayPal payment
+        return true;
+    }
+
+    public function getName(): string {
+        return 'PayPal';
+    }
+}
+
+class Order {
+    private array $items = [];
+
+    public function addItem(string $name, float $price): void {
+        $this->items[] = ['name' => $name, 'price' => $price];
+    }
+
+    public function getTotal(): float {
+        return array_sum(array_column($this->items, 'price'));
+    }
+
+    // Strategy can be swapped at runtime!
+    public function checkout(PaymentStrategy $payment): bool {
+        $total = $this->getTotal();
+        echo "Processing {$payment->getName()} payment of \${$total}\n";
+        return $payment->pay($total);
+    }
+}
+
+$order = new Order();
+$order->addItem('Widget', 29.99);
+$order->addItem('Gadget', 49.99);
+
+// Choose payment method at runtime
+$order->checkout(new CreditCardPayment('4111111111111111', '123'));
+// or
+$order->checkout(new PayPalPayment('user@example.com'));</code></pre>
+                </div>
+
+                <h3>Singleton Pattern (Use Sparingly!)</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">class Database {
+    private static ?Database $instance = null;
+    private PDO $pdo;
+
+    private function __construct() {
+        $this->pdo = new PDO('mysql:host=localhost;dbname=app', 'user', 'pass');
+    }
+
+    public static function getInstance(): Database {
+        if (self::$instance === null) {
+            self::$instance = new self();
+        }
+        return self::$instance;
+    }
+
+    public function getConnection(): PDO {
+        return $this->pdo;
+    }
+
+    // Prevent cloning and unserialization
+    private function __clone() {}
+    public function __wakeup() {
+        throw new Exception("Cannot unserialize singleton");
+    }
+}
+
+// Usage
+$db = Database::getInstance();
+$pdo = $db->getConnection();</code></pre>
+                </div>
+
+                <div class="info-box error">
+                    <div class="info-box-title">Singleton Warning</div>
+                    <p>Singletons are essentially global state and make testing difficult. Prefer dependency injection. Use singletons only for truly unique resources (like a single database connection pool) and consider using a DI container instead.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz -->
+        <div class="quiz-section">
+            <h3>Module 3 Quiz</h3>
+            <div class="quiz-question">
+                <p>Why is Dependency Injection important for testing?</p>
+                <div class="quiz-options">
+                    <label class="quiz-option" data-correct="false"><input type="radio" name="q1"><span class="quiz-radio"></span><span>It makes code run faster</span></label>
+                    <label class="quiz-option" data-correct="true"><input type="radio" name="q1"><span class="quiz-radio"></span><span>It allows you to inject fake/mock implementations in tests</span></label>
+                    <label class="quiz-option" data-correct="false"><input type="radio" name="q1"><span class="quiz-radio"></span><span>It automatically generates test cases</span></label>
+                </div>
+                <div class="quiz-feedback" data-explanation="DI lets you inject test doubles (mocks, stubs) instead of real implementations, so you can test in isolation without databases, APIs, etc."></div>
+                <button class="btn btn-primary btn-sm quiz-submit">Check Answer</button>
+            </div>
+        </div>
+
+        <div class="notes-section">
+            <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>Your Notes</h3>
+            <textarea class="notes-textarea" data-module="module-3" placeholder="Take notes for this module..."></textarea>
+            <div class="notes-status"></div>
+        </div>
+
+        <div class="module-nav">
+            <a href="module-2.html" class="module-nav-link prev">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                <div><div class="label">Previous</div><div class="title">Advanced OOP</div></div>
+            </a>
+            <a href="module-4.html" class="module-nav-link next">
+                <div><div class="label">Next Module</div><div class="title">MVC Architecture Theory</div></div>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+        </div>
+    </div>
+
+    <footer class="footer"><div class="footer-content"><p style="color: var(--text-muted);">PHP Excellence Learning Course</p></div></footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-php.min.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/progress.js"></script>
+    <script src="../js/notes.js"></script>
+</body>
+</html>

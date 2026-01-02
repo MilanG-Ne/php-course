@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 1: OOP Fundamentals - PHP Excellence Course</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- Prism.js for syntax highlighting -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body data-module="module-1">
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <a href="../index.html" class="logo">
+                <div class="logo-icon">PHP</div>
+                <span>PHP Excellence</span>
+            </a>
+            <nav class="header-nav">
+                <a href="../index.html" class="nav-link">Course</a>
+                <a href="../cheatsheets/oop.html" class="nav-link">Cheatsheets</a>
+                <button class="theme-toggle" aria-label="Toggle theme">
+                    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Module Header -->
+    <section class="module-header">
+        <div class="module-header-content">
+            <div class="breadcrumb">
+                <a href="../index.html">Course</a>
+                <span>/</span>
+                <span>Module 1</span>
+            </div>
+            <h1>OOP Fundamentals</h1>
+            <div class="module-meta">
+                <span>4 Lessons</span>
+                <span>Beginner</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Module Content -->
+    <div class="module-content">
+        <!-- Learning Objectives -->
+        <div class="learning-objectives">
+            <h3>Learning Objectives</h3>
+            <ul>
+                <li>Understand why OOP matters for large PHP projects</li>
+                <li>Master classes, objects, properties, and methods</li>
+                <li>Understand visibility (public, private, protected)</li>
+                <li>Use constructors and destructors effectively</li>
+            </ul>
+        </div>
+
+        <!-- Lesson 1.1 -->
+        <div class="lesson" id="lesson-1">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-1" data-lesson="lesson-1"></div>
+                <div>
+                    <h2>Lesson 1.1: Why OOP in PHP?</h2>
+                </div>
+            </div>
+            <div class="lesson-content">
+                <p>Before diving into Object-Oriented Programming syntax, it's crucial to understand <strong>why</strong> OOP exists and when you should use it. OOP isn't about writing fancy code—it's about managing complexity as your applications grow.</p>
+
+                <h3>Problems with Procedural PHP at Scale</h3>
+                <p>When building small scripts, procedural PHP works perfectly fine. But as applications grow, you'll encounter these challenges:</p>
+                <ul>
+                    <li><strong>Global state pollution</strong> - Variables scattered everywhere, hard to track</li>
+                    <li><strong>Code duplication</strong> - Similar logic repeated in multiple places</li>
+                    <li><strong>Difficult testing</strong> - Functions depend on global state</li>
+                    <li><strong>Maintenance nightmare</strong> - Changing one thing breaks ten others</li>
+                </ul>
+
+                <h3>Benefits of OOP</h3>
+                <ul>
+                    <li><strong>Encapsulation</strong> - Keep related data and behavior together</li>
+                    <li><strong>Reusability</strong> - Write once, use many times</li>
+                    <li><strong>Maintainability</strong> - Changes are isolated to specific classes</li>
+                    <li><strong>Testability</strong> - Objects can be tested in isolation</li>
+                </ul>
+
+                <h3>Comparison: Procedural vs OOP</h3>
+                <p>Let's see the difference with a user management example:</p>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="language">PHP</span>
+                    </div>
+                    <pre class="language-php><code class="language-php">// Procedural approach - becomes messy at scale
+function createUser($name, $email) {
+    global $db;  // Global state - bad!
+
+    // Validation scattered everywhere
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        return false;
+    }
+
+    // Direct database calls mixed with logic
+    $stmt = $db->prepare("INSERT INTO users (name, email) VALUES (?, ?)");
+    return $stmt->execute([$name, $email]);
+}
+
+function getUserEmail($userId) {
+    global $db;  // Same global dependency
+    $stmt = $db->prepare("SELECT email FROM users WHERE id = ?");
+    $stmt->execute([$userId]);
+    return $stmt->fetchColumn();
+}
+
+// Hard to test, hard to maintain, hard to extend</code></pre>
+                </div>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="language">PHP</span>
+                    </div>
+                    <pre class="language-php><code class="language-php">// OOP approach - clean and organized
+class User {
+    private string $name;
+    private string $email;
+
+    public function __construct(string $name, string $email) {
+        $this->setName($name);
+        $this->setEmail($email);
+    }
+
+    public function setEmail(string $email): void {
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            throw new InvalidArgumentException('Invalid email');
+        }
+        $this->email = $email;
+    }
+
+    public function getEmail(): string {
+        return $this->email;
+    }
+
+    private function setName(string $name): void {
+        if (empty(trim($name))) {
+            throw new InvalidArgumentException('Name cannot be empty');
+        }
+        $this->name = trim($name);
+    }
+}
+
+// Validation is built-in, no global state, easy to test!</code></pre>
+                </div>
+
+                <div class="info-box tip">
+                    <div class="info-box-title">Best Practice</div>
+                    <p>OOP shines when your application has multiple interconnected entities (Users, Products, Orders). For simple scripts that run once and exit, procedural code is often simpler and perfectly acceptable.</p>
+                </div>
+
+                <h3>When to Use OOP vs Procedural</h3>
+                <ul>
+                    <li><strong>Use OOP</strong>: Web applications, APIs, complex business logic, reusable libraries</li>
+                    <li><strong>Use Procedural</strong>: Simple scripts, cron jobs, quick prototypes</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Lesson 1.2 -->
+        <div class="lesson" id="lesson-2">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-1" data-lesson="lesson-2"></div>
+                <div>
+                    <h2>Lesson 1.2: Classes, Objects, Properties, Methods</h2>
+                </div>
+            </div>
+            <div class="lesson-content">
+                <p>A <strong>class</strong> is a blueprint for creating objects. An <strong>object</strong> is an instance of a class. Think of a class as a cookie cutter and objects as the cookies.</p>
+
+                <h3>Defining a Class</h3>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="language">PHP</span>
+                    </div>
+                    <pre class="language-php><code class="language-php">class Product {
+    // Properties (attributes) - what the object HAS
+    public string $name;
+    public float $price;
+    private int $stock;
+
+    // Methods (behaviors) - what the object DOES
+    public function getFormattedPrice(): string {
+        return '$' . number_format($this->price, 2);
+    }
+
+    public function reduceStock(int $quantity): void {
+        if ($quantity > $this->stock) {
+            throw new Exception('Not enough stock');
+        }
+        $this->stock -= $quantity;
+    }
+
+    public function getStock(): int {
+        return $this->stock;
+    }
+
+    public function setStock(int $stock): void {
+        if ($stock < 0) {
+            throw new InvalidArgumentException('Stock cannot be negative');
+        }
+        $this->stock = $stock;
+    }
+}</code></pre>
+                </div>
+
+                <h3>Creating Objects (Instantiation)</h3>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="language">PHP</span>
+                    </div>
+                    <pre class="language-php><code class="language-php">// Create a new Product object
+$widget = new Product();
+$widget->name = 'Widget';
+$widget->price = 29.99;
+$widget->setStock(100);
+
+echo $widget->getFormattedPrice(); // $29.99
+echo $widget->getStock();          // 100
+
+// Create another object - separate instance
+$gadget = new Product();
+$gadget->name = 'Gadget';
+$gadget->price = 49.99;
+$gadget->setStock(50);
+
+// Each object maintains its own state
+$widget->reduceStock(5);
+echo $widget->getStock(); // 95
+echo $gadget->getStock(); // 50 (unaffected)</code></pre>
+                </div>
+
+                <h3>The <code>$this</code> Keyword</h3>
+                <p>Inside a class, <code>$this</code> refers to the current object instance. It's how methods access the object's own properties and other methods.</p>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="language">PHP</span>
+                    </div>
+                    <pre class="language-php><code class="language-php">class Counter {
+    private int $count = 0;
+
+    public function increment(): void {
+        $this->count++;  // $this refers to the current object
+    }
+
+    public function getCount(): int {
+        return $this->count;
+    }
+
+    public function incrementBy(int $amount): void {
+        // Can call other methods using $this
+        for ($i = 0; $i < $amount; $i++) {
+            $this->increment();
+        }
+    }
+}
+
+$counter = new Counter();
+$counter->increment();
+$counter->incrementBy(5);
+echo $counter->getCount(); // 6</code></pre>
+                </div>
+
+                <h3>Type Declarations (PHP 7.4+)</h3>
+                <p>Modern PHP supports type declarations for properties, parameters, and return types. Always use them for better code quality.</p>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="language">PHP</span>
+                    </div>
+                    <pre class="language-php><code class="language-php">class User {
+    // Property types (PHP 7.4+)
+    public string $name;
+    public string $email;
+    public ?string $phone = null;  // Nullable type
+    public int $age;
+    public bool $isActive = true;
+    public array $roles = [];
+
+    // Method with parameter and return types
+    public function setAge(int $age): void {
+        if ($age < 0 || $age > 150) {
+            throw new InvalidArgumentException('Invalid age');
+        }
+        $this->age = $age;
+    }
+
+    // Method returning a specific type
+    public function hasRole(string $role): bool {
+        return in_array($role, $this->roles, true);
+    }
+
+    // Method returning nullable type
+    public function getPhone(): ?string {
+        return $this->phone;
+    }
+}</code></pre>
+                </div>
+
+                <div class="info-box info">
+                    <div class="info-box-title">Common Types</div>
+                    <p><code>string</code>, <code>int</code>, <code>float</code>, <code>bool</code>, <code>array</code>, <code>object</code>, <code>callable</code>, <code>iterable</code>, <code>mixed</code> (PHP 8.0+), or any class name. Prefix with <code>?</code> for nullable.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 1.3 -->
+        <div class="lesson" id="lesson-3">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-1" data-lesson="lesson-3"></div>
+                <div>
+                    <h2>Lesson 1.3: Visibility - Public, Private, Protected</h2>
+                </div>
+            </div>
+            <div class="lesson-content">
+                <p>Visibility determines who can access a property or method. This is the foundation of <strong>encapsulation</strong> - hiding internal details and exposing only what's necessary.</p>
+
+                <h3>Visibility Keywords</h3>
+                <ul>
+                    <li><code>public</code> - Accessible from anywhere (inside class, child classes, outside)</li>
+                    <li><code>private</code> - Only accessible within the same class</li>
+                    <li><code>protected</code> - Accessible within the class and child classes</li>
+                </ul>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="language">PHP</span>
+                    </div>
+                    <pre class="language-php><code class="language-php">class BankAccount {
+    public string $accountNumber;     // Anyone can see
+    protected string $accountHolder;  // Class and children only
+    private float $balance = 0;       // This class only
+
+    public function __construct(string $number, string $holder) {
+        $this->accountNumber = $number;
+        $this->accountHolder = $holder;
+    }
+
+    // Public method - the interface to the outside world
+    public function deposit(float $amount): void {
+        if ($amount <= 0) {
+            throw new InvalidArgumentException('Amount must be positive');
+        }
+        $this->balance += $amount;
+        $this->logTransaction('deposit', $amount);  // Can call private method
+    }
+
+    public function withdraw(float $amount): void {
+        if ($amount > $this->balance) {
+            throw new Exception('Insufficient funds');
+        }
+        $this->balance -= $amount;
+        $this->logTransaction('withdraw', $amount);
+    }
+
+    public function getBalance(): float {
+        return $this->balance;  // Read-only access
+    }
+
+    // Private method - internal use only
+    private function logTransaction(string $type, float $amount): void {
+        // Log to file or database
+        error_log("$type: $amount on account {$this->accountNumber}");
+    }
+}</code></pre>
+                </div>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="language">PHP</span>
+                    </div>
+                    <pre class="language-php><code class="language-php">$account = new BankAccount('12345', 'John Doe');
+
+// Public - works fine
+echo $account->accountNumber;  // 12345
+$account->deposit(100);
+echo $account->getBalance();   // 100
+
+// Protected - ERROR!
+// echo $account->accountHolder;  // Fatal error
+
+// Private - ERROR!
+// echo $account->balance;        // Fatal error
+// $account->balance = 1000000;   // Fatal error - can't cheat!
+// $account->logTransaction();    // Fatal error</code></pre>
+                </div>
+
+                <h3>Why Encapsulation Matters</h3>
+                <div class="info-box warning">
+                    <div class="info-box-title">Common Mistake</div>
+                    <p>Making everything <code>public</code> defeats the purpose of OOP. If external code can modify <code>$balance</code> directly, there's no way to enforce business rules like "balance can't be negative."</p>
+                </div>
+
+                <h3>Getters and Setters Pattern</h3>
+                <p>Use private properties with public methods (getters/setters) to control access:</p>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="language">PHP</span>
+                    </div>
+                    <pre class="language-php><code class="language-php">class Temperature {
+    private float $celsius;
+
+    public function __construct(float $celsius) {
+        $this->setCelsius($celsius);
+    }
+
+    // Getter
+    public function getCelsius(): float {
+        return $this->celsius;
+    }
+
+    // Setter with validation
+    public function setCelsius(float $celsius): void {
+        if ($celsius < -273.15) {
+            throw new InvalidArgumentException('Below absolute zero!');
+        }
+        $this->celsius = $celsius;
+    }
+
+    // Computed getter - no setter needed
+    public function getFahrenheit(): float {
+        return ($this->celsius * 9/5) + 32;
+    }
+
+    // Alternative setter that converts
+    public function setFahrenheit(float $fahrenheit): void {
+        $this->setCelsius(($fahrenheit - 32) * 5/9);
+    }
+}
+
+$temp = new Temperature(25);
+echo $temp->getCelsius();    // 25
+echo $temp->getFahrenheit(); // 77
+
+$temp->setFahrenheit(32);
+echo $temp->getCelsius();    // 0</code></pre>
+                </div>
+
+                <div class="info-box tip">
+                    <div class="info-box-title">Best Practice</div>
+                    <p>Start with <code>private</code> for all properties. Only add getters/setters when external access is actually needed. You can always add them later, but removing public access breaks existing code.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 1.4 -->
+        <div class="lesson" id="lesson-4">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-1" data-lesson="lesson-4"></div>
+                <div>
+                    <h2>Lesson 1.4: Constructors and Destructors</h2>
+                </div>
+            </div>
+            <div class="lesson-content">
+                <p>The <strong>constructor</strong> is a special method that runs when an object is created. It's used to initialize the object's state. The <strong>destructor</strong> runs when an object is destroyed.</p>
+
+                <h3>The Constructor: <code>__construct()</code></h3>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="language">PHP</span>
+                    </div>
+                    <pre class="language-php><code class="language-php">class User {
+    private string $name;
+    private string $email;
+    private DateTime $createdAt;
+
+    public function __construct(string $name, string $email) {
+        // Validate and set properties
+        if (empty($name)) {
+            throw new InvalidArgumentException('Name is required');
+        }
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            throw new InvalidArgumentException('Invalid email');
+        }
+
+        $this->name = $name;
+        $this->email = $email;
+        $this->createdAt = new DateTime();
+    }
+
+    public function getName(): string {
+        return $this->name;
+    }
+
+    public function getEmail(): string {
+        return $this->email;
+    }
+}
+
+// Object is fully initialized when created
+$user = new User('John Doe', 'john@example.com');
+echo $user->getName();  // John Doe
+
+// Invalid data throws exception
+try {
+    $invalid = new User('', 'not-an-email');
+} catch (InvalidArgumentException $e) {
+    echo $e->getMessage();  // Name is required
+}</code></pre>
+                </div>
+
+                <h3>Constructor Property Promotion (PHP 8.0+)</h3>
+                <p>PHP 8.0 introduced a cleaner syntax that combines parameter declaration with property definition:</p>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="language">PHP</span>
+                    </div>
+                    <pre class="language-php><code class="language-php">// Traditional (PHP 7.x)
+class User {
+    private string $name;
+    private string $email;
+    private bool $isActive;
+
+    public function __construct(string $name, string $email, bool $isActive = true) {
+        $this->name = $name;
+        $this->email = $email;
+        $this->isActive = $isActive;
+    }
+}
+
+// PHP 8.0+ Constructor Property Promotion - same result, less code!
+class User {
+    public function __construct(
+        private string $name,
+        private string $email,
+        private bool $isActive = true
+    ) {
+        // Validation can still go here
+        if (empty($name)) {
+            throw new InvalidArgumentException('Name is required');
+        }
+    }
+
+    public function getName(): string {
+        return $this->name;
+    }
+}
+
+$user = new User('John', 'john@example.com');
+$user2 = new User('Jane', 'jane@example.com', false);</code></pre>
+                </div>
+
+                <div class="info-box tip">
+                    <div class="info-box-title">PHP 8.0+ Recommended</div>
+                    <p>Constructor property promotion significantly reduces boilerplate code. Use it whenever possible in PHP 8.0+ projects.</p>
+                </div>
+
+                <h3>The Destructor: <code>__destruct()</code></h3>
+                <p>The destructor runs when the object is destroyed (goes out of scope or script ends). It's useful for cleanup tasks like closing file handles or database connections.</p>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="language">PHP</span>
+                    </div>
+                    <pre class="language-php><code class="language-php">class FileHandler {
+    private $handle;
+    private string $filename;
+
+    public function __construct(string $filename) {
+        $this->filename = $filename;
+        $this->handle = fopen($filename, 'r');
+
+        if ($this->handle === false) {
+            throw new RuntimeException("Cannot open file: $filename");
+        }
+    }
+
+    public function readLine(): ?string {
+        return fgets($this->handle) ?: null;
+    }
+
+    public function __destruct() {
+        // Automatically close file when object is destroyed
+        if ($this->handle) {
+            fclose($this->handle);
+        }
+    }
+}
+
+// File is opened
+$file = new FileHandler('/path/to/file.txt');
+
+while ($line = $file->readLine()) {
+    echo $line;
+}
+
+// When $file goes out of scope or script ends,
+// __destruct() is called and file is closed automatically</code></pre>
+                </div>
+
+                <h3>Dependency Injection Preview</h3>
+                <p>Constructors are often used to inject dependencies - objects that a class needs to function. This is a preview of a crucial pattern we'll cover in Module 3.</p>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="language">PHP</span>
+                    </div>
+                    <pre class="language-php><code class="language-php">class Logger {
+    public function log(string $message): void {
+        echo "[LOG] $message\n";
+    }
+}
+
+class UserService {
+    public function __construct(
+        private Logger $logger  // Dependency injected via constructor
+    ) {}
+
+    public function createUser(string $name): void {
+        // Use the injected dependency
+        $this->logger->log("Creating user: $name");
+        // ... create user logic
+    }
+}
+
+// Inject the dependency when creating the service
+$logger = new Logger();
+$userService = new UserService($logger);
+$userService->createUser('John');</code></pre>
+                </div>
+
+                <div class="info-box info">
+                    <div class="info-box-title">Why Inject Dependencies?</div>
+                    <p>Instead of creating objects inside a class (hard dependency), we pass them in. This makes the code testable - we can pass a fake logger in tests without hitting real logs.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Section -->
+        <div class="quiz-section">
+            <h3>Module 1 Quiz</h3>
+
+            <div class="quiz-question">
+                <p>1. What keyword is used to refer to the current object instance inside a class?</p>
+                <div class="quiz-options">
+                    <label class="quiz-option" data-correct="false">
+                        <input type="radio" name="q1">
+                        <span class="quiz-radio"></span>
+                        <span>self</span>
+                    </label>
+                    <label class="quiz-option" data-correct="true">
+                        <input type="radio" name="q1">
+                        <span class="quiz-radio"></span>
+                        <span>$this</span>
+                    </label>
+                    <label class="quiz-option" data-correct="false">
+                        <input type="radio" name="q1">
+                        <span class="quiz-radio"></span>
+                        <span>parent</span>
+                    </label>
+                    <label class="quiz-option" data-correct="false">
+                        <input type="radio" name="q1">
+                        <span class="quiz-radio"></span>
+                        <span>static</span>
+                    </label>
+                </div>
+                <div class="quiz-feedback" data-explanation="$this refers to the current object instance. self:: is used for static members, parent:: for parent class members."></div>
+                <button class="btn btn-primary btn-sm quiz-submit">Check Answer</button>
+            </div>
+
+            <div class="quiz-question">
+                <p>2. Which visibility keyword allows access only within the class and its child classes?</p>
+                <div class="quiz-options">
+                    <label class="quiz-option" data-correct="false">
+                        <input type="radio" name="q2">
+                        <span class="quiz-radio"></span>
+                        <span>public</span>
+                    </label>
+                    <label class="quiz-option" data-correct="false">
+                        <input type="radio" name="q2">
+                        <span class="quiz-radio"></span>
+                        <span>private</span>
+                    </label>
+                    <label class="quiz-option" data-correct="true">
+                        <input type="radio" name="q2">
+                        <span class="quiz-radio"></span>
+                        <span>protected</span>
+                    </label>
+                    <label class="quiz-option" data-correct="false">
+                        <input type="radio" name="q2">
+                        <span class="quiz-radio"></span>
+                        <span>internal</span>
+                    </label>
+                </div>
+                <div class="quiz-feedback" data-explanation="protected allows access within the class and any class that extends it. private is only within the same class."></div>
+                <button class="btn btn-primary btn-sm quiz-submit">Check Answer</button>
+            </div>
+        </div>
+
+        <!-- Notes Section -->
+        <div class="notes-section">
+            <h3>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+                Your Notes
+            </h3>
+            <textarea class="notes-textarea" data-module="module-1" placeholder="Take notes for this module... Your notes are saved automatically."></textarea>
+            <div class="notes-status"></div>
+        </div>
+
+        <!-- Module Navigation -->
+        <div class="module-nav">
+            <a href="../index.html" class="module-nav-link prev">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+                <div>
+                    <div class="label">Back to</div>
+                    <div class="title">Course Home</div>
+                </div>
+            </a>
+            <a href="module-2.html" class="module-nav-link next">
+                <div>
+                    <div class="label">Next Module</div>
+                    <div class="title">Advanced OOP</div>
+                </div>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+            </a>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-links">
+                <a href="https://www.php.net/manual/en/language.oop5.php" target="_blank">PHP OOP Manual</a>
+                <a href="../cheatsheets/oop.html">OOP Cheatsheet</a>
+            </div>
+            <p style="color: var(--text-muted);">PHP Excellence Learning Course</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-php.min.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/progress.js"></script>
+    <script src="../js/notes.js"></script>
+</body>
+</html>

@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OOP Cheatsheet - PHP Excellence Course</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <a href="../index.html" class="logo"><div class="logo-icon">PHP</div><span>PHP Excellence</span></a>
+            <nav class="header-nav">
+                <a href="../index.html" class="nav-link">Course</a>
+                <a href="oop.html" class="nav-link active">OOP</a>
+                <a href="patterns.html" class="nav-link">Patterns</a>
+                <a href="security.html" class="nav-link">Security</a>
+                <a href="phpunit.html" class="nav-link">PHPUnit</a>
+                <button class="theme-toggle" aria-label="Toggle theme">
+                    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <section class="module-header">
+        <div class="module-header-content">
+            <h1>OOP Cheatsheet</h1>
+            <p>Quick reference for Object-Oriented PHP syntax</p>
+        </div>
+    </section>
+
+    <div class="cheatsheet-content">
+        <!-- Classes & Objects -->
+        <div class="cheatsheet-section">
+            <h2>Classes & Objects</h2>
+            <div class="code-block">
+                <div class="code-header"><span class="language">PHP</span></div>
+                <pre class="language-php><code class="language-php">// Class definition
+class User {
+    // Properties
+    public string $name;
+    private string $email;
+    protected int $age;
+
+    // Constructor
+    public function __construct(string $name, string $email) {
+        $this->name = $name;
+        $this->email = $email;
+    }
+
+    // Method
+    public function getEmail(): string {
+        return $this->email;
+    }
+}
+
+// Creating objects
+$user = new User('John', 'john@example.com');
+echo $user->name;           // Access public property
+echo $user->getEmail();     // Call method</code></pre>
+            </div>
+        </div>
+
+        <!-- Constructor Property Promotion -->
+        <div class="cheatsheet-section">
+            <h2>Constructor Property Promotion (PHP 8.0+)</h2>
+            <div class="code-block">
+                <div class="code-header"><span class="language">PHP</span></div>
+                <pre class="language-php><code class="language-php">// Before PHP 8.0
+class User {
+    private string $name;
+    private string $email;
+
+    public function __construct(string $name, string $email) {
+        $this->name = $name;
+        $this->email = $email;
+    }
+}
+
+// PHP 8.0+ - Concise syntax
+class User {
+    public function __construct(
+        private string $name,
+        private string $email,
+        public readonly int $id = 0  // readonly in PHP 8.1+
+    ) {}
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Visibility -->
+        <div class="cheatsheet-section">
+            <h2>Visibility Keywords</h2>
+            <div class="cheatsheet-grid">
+                <div class="cheatsheet-card">
+                    <h4>public</h4>
+                    <p>Accessible from anywhere</p>
+                    <code>public $property;</code>
+                </div>
+                <div class="cheatsheet-card">
+                    <h4>private</h4>
+                    <p>Only within the same class</p>
+                    <code>private $property;</code>
+                </div>
+                <div class="cheatsheet-card">
+                    <h4>protected</h4>
+                    <p>Within class and child classes</p>
+                    <code>protected $property;</code>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inheritance -->
+        <div class="cheatsheet-section">
+            <h2>Inheritance</h2>
+            <div class="code-block">
+                <div class="code-header"><span class="language">PHP</span></div>
+                <pre class="language-php><code class="language-php">class Animal {
+    protected string $name;
+
+    public function __construct(string $name) {
+        $this->name = $name;
+    }
+
+    public function speak(): string {
+        return "Some sound";
+    }
+}
+
+class Dog extends Animal {
+    public function __construct(string $name, private string $breed) {
+        parent::__construct($name);  // Call parent constructor
+    }
+
+    public function speak(): string {
+        return "{$this->name} says Woof!";  // Override method
+    }
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Abstract Classes -->
+        <div class="cheatsheet-section">
+            <h2>Abstract Classes</h2>
+            <div class="code-block">
+                <div class="code-header"><span class="language">PHP</span></div>
+                <pre class="language-php><code class="language-php">abstract class Shape {
+    // Abstract method - must be implemented by child
+    abstract public function area(): float;
+
+    // Concrete method - inherited by child
+    public function describe(): string {
+        return "Area: " . $this->area();
+    }
+}
+
+class Circle extends Shape {
+    public function __construct(private float $radius) {}
+
+    public function area(): float {
+        return pi() * $this->radius ** 2;
+    }
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Interfaces -->
+        <div class="cheatsheet-section">
+            <h2>Interfaces</h2>
+            <div class="code-block">
+                <div class="code-header"><span class="language">PHP</span></div>
+                <pre class="language-php><code class="language-php">interface Renderable {
+    public function render(): string;
+}
+
+interface Cacheable {
+    public function getCacheKey(): string;
+    public function getCacheTTL(): int;
+}
+
+// Implement multiple interfaces
+class BlogPost implements Renderable, Cacheable {
+    public function render(): string {
+        return "&lt;article&gt;...&lt;/article&gt;";
+    }
+
+    public function getCacheKey(): string {
+        return "post_" . $this->id;
+    }
+
+    public function getCacheTTL(): int {
+        return 3600;
+    }
+}
+
+// Type hint against interface
+function display(Renderable $item): void {
+    echo $item->render();
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Traits -->
+        <div class="cheatsheet-section">
+            <h2>Traits</h2>
+            <div class="code-block">
+                <div class="code-header"><span class="language">PHP</span></div>
+                <pre class="language-php><code class="language-php">trait Timestampable {
+    private ?DateTime $createdAt = null;
+
+    public function setCreatedAt(): void {
+        $this->createdAt = new DateTime();
+    }
+
+    public function getCreatedAt(): ?DateTime {
+        return $this->createdAt;
+    }
+}
+
+trait SoftDeletable {
+    private ?DateTime $deletedAt = null;
+
+    public function softDelete(): void {
+        $this->deletedAt = new DateTime();
+    }
+
+    public function isDeleted(): bool {
+        return $this->deletedAt !== null;
+    }
+}
+
+class Article {
+    use Timestampable, SoftDeletable;
+
+    public function __construct(private string $title) {
+        $this->setCreatedAt();
+    }
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Static -->
+        <div class="cheatsheet-section">
+            <h2>Static Members & Constants</h2>
+            <div class="code-block">
+                <div class="code-header"><span class="language">PHP</span></div>
+                <pre class="language-php><code class="language-php">class Counter {
+    private static int $count = 0;
+    public const MAX_COUNT = 100;
+
+    public static function increment(): void {
+        self::$count++;
+    }
+
+    public static function getCount(): int {
+        return self::$count;
+    }
+}
+
+// Usage - no object needed
+Counter::increment();
+echo Counter::getCount();  // 1
+echo Counter::MAX_COUNT;   // 100</code></pre>
+            </div>
+        </div>
+
+        <!-- Type Declarations -->
+        <div class="cheatsheet-section">
+            <h2>Type Declarations</h2>
+            <div class="cheatsheet-grid">
+                <div class="cheatsheet-card">
+                    <h4>Scalar Types</h4>
+                    <code>string, int, float, bool</code>
+                </div>
+                <div class="cheatsheet-card">
+                    <h4>Compound Types</h4>
+                    <code>array, object, callable, iterable</code>
+                </div>
+                <div class="cheatsheet-card">
+                    <h4>Special Types</h4>
+                    <code>void, never, mixed, null</code>
+                </div>
+                <div class="cheatsheet-card">
+                    <h4>Nullable</h4>
+                    <code>?string, ?int, string|null</code>
+                </div>
+                <div class="cheatsheet-card">
+                    <h4>Union (PHP 8.0)</h4>
+                    <code>int|string, User|null</code>
+                </div>
+                <div class="cheatsheet-card">
+                    <h4>Intersection (PHP 8.1)</h4>
+                    <code>Renderable&Cacheable</code>
+                </div>
+            </div>
+        </div>
+
+        <!-- Magic Methods -->
+        <div class="cheatsheet-section">
+            <h2>Common Magic Methods</h2>
+            <div class="code-block">
+                <div class="code-header"><span class="language">PHP</span></div>
+                <pre class="language-php><code class="language-php">class User {
+    public function __construct() {}        // Called on new User()
+    public function __destruct() {}         // Called when object destroyed
+    public function __toString(): string {} // Called on (string) $user
+    public function __get($name) {}         // Called on $user->unknown
+    public function __set($name, $value) {} // Called on $user->unknown = x
+    public function __isset($name): bool {} // Called on isset($user->x)
+    public function __unset($name) {}       // Called on unset($user->x)
+    public function __call($name, $args) {} // Called on $user->unknown()
+    public static function __callStatic($name, $args) {}  // ClassName::unknown()
+    public function __clone() {}            // Called on clone $user
+    public function __invoke() {}           // Called on $user()
+}</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer"><div class="footer-content"><p style="color: var(--text-muted);">PHP Excellence Learning Course</p></div></footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-php.min.js"></script>
+    <script src="../js/app.js"></script>
+</body>
+</html>

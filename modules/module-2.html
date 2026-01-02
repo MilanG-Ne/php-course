@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 2: Advanced OOP - PHP Excellence Course</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body data-module="module-2">
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <a href="../index.html" class="logo">
+                <div class="logo-icon">PHP</div>
+                <span>PHP Excellence</span>
+            </a>
+            <nav class="header-nav">
+                <a href="../index.html" class="nav-link">Course</a>
+                <a href="../cheatsheets/oop.html" class="nav-link">Cheatsheets</a>
+                <button class="theme-toggle" aria-label="Toggle theme">
+                    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Module Header -->
+    <section class="module-header">
+        <div class="module-header-content">
+            <div class="breadcrumb">
+                <a href="../index.html">Course</a>
+                <span>/</span>
+                <span>Module 2</span>
+            </div>
+            <h1>Advanced OOP</h1>
+            <div class="module-meta">
+                <span>5 Lessons</span>
+                <span>Intermediate</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Module Content -->
+    <div class="module-content">
+        <!-- Learning Objectives -->
+        <div class="learning-objectives">
+            <h3>Learning Objectives</h3>
+            <ul>
+                <li>Master inheritance and method overriding</li>
+                <li>Understand abstract classes and when to use them</li>
+                <li>Use interfaces to define contracts</li>
+                <li>Apply traits for code reuse</li>
+                <li>Use static methods and properties appropriately</li>
+            </ul>
+        </div>
+
+        <!-- Lesson 2.1: Inheritance -->
+        <div class="lesson" id="lesson-1">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-2" data-lesson="lesson-1"></div>
+                <h2>Lesson 2.1: Inheritance</h2>
+            </div>
+            <div class="lesson-content">
+                <p>Inheritance allows a class to inherit properties and methods from another class. The child class can extend or override the parent's behavior.</p>
+
+                <h3>The <code>extends</code> Keyword</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">class Animal {
+    protected string $name;
+
+    public function __construct(string $name) {
+        $this->name = $name;
+    }
+
+    public function speak(): string {
+        return "Some sound";
+    }
+
+    public function getName(): string {
+        return $this->name;
+    }
+}
+
+class Dog extends Animal {
+    private string $breed;
+
+    public function __construct(string $name, string $breed) {
+        parent::__construct($name);  // Call parent constructor
+        $this->breed = $breed;
+    }
+
+    // Override parent method
+    public function speak(): string {
+        return "{$this->name} says Woof!";
+    }
+
+    public function getBreed(): string {
+        return $this->breed;
+    }
+}
+
+class Cat extends Animal {
+    public function speak(): string {
+        return "{$this->name} says Meow!";
+    }
+}
+
+$dog = new Dog('Buddy', 'Golden Retriever');
+echo $dog->speak();     // Buddy says Woof!
+echo $dog->getName();   // Buddy (inherited)
+echo $dog->getBreed();  // Golden Retriever
+
+$cat = new Cat('Whiskers');
+echo $cat->speak();     // Whiskers says Meow!</code></pre>
+                </div>
+
+                <h3>The <code>parent::</code> Keyword</h3>
+                <p>Use <code>parent::</code> to call the parent class's methods, especially when overriding:</p>
+
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">class Vehicle {
+    protected float $speed = 0;
+
+    public function accelerate(float $amount): void {
+        $this->speed += $amount;
+    }
+
+    public function getStatus(): string {
+        return "Speed: {$this->speed} km/h";
+    }
+}
+
+class Car extends Vehicle {
+    private string $model;
+
+    public function __construct(string $model) {
+        $this->model = $model;
+    }
+
+    // Extend parent method, don't replace it
+    public function getStatus(): string {
+        $parentStatus = parent::getStatus();  // Get parent's status
+        return "{$this->model} - {$parentStatus}";
+    }
+}
+
+$car = new Car('Tesla Model 3');
+$car->accelerate(60);
+echo $car->getStatus();  // Tesla Model 3 - Speed: 60 km/h</code></pre>
+                </div>
+
+                <div class="info-box tip">
+                    <div class="info-box-title">The "is-a" Relationship</div>
+                    <p>Use inheritance when there's a true "is-a" relationship. A Dog <em>is an</em> Animal. A Car <em>is a</em> Vehicle. If the relationship is "has-a" (a Car <em>has an</em> Engine), use composition instead.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 2.2: Abstract Classes -->
+        <div class="lesson" id="lesson-2">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-2" data-lesson="lesson-2"></div>
+                <h2>Lesson 2.2: Abstract Classes</h2>
+            </div>
+            <div class="lesson-content">
+                <p>Abstract classes cannot be instantiated directly. They serve as base classes that define both implemented and abstract (must-be-implemented) methods.</p>
+
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">abstract class PaymentProcessor {
+    protected float $amount;
+
+    public function __construct(float $amount) {
+        $this->amount = $amount;
+    }
+
+    // Abstract methods - child MUST implement these
+    abstract public function process(): bool;
+    abstract public function getTransactionId(): string;
+
+    // Concrete method - child inherits this
+    public function getAmount(): float {
+        return $this->amount;
+    }
+
+    // Concrete method using abstract method
+    public function getReceipt(): string {
+        if ($this->process()) {
+            return "Transaction {$this->getTransactionId()}: \${$this->amount}";
+        }
+        return "Transaction failed";
+    }
+}
+
+class StripePayment extends PaymentProcessor {
+    private string $transactionId;
+
+    public function process(): bool {
+        // Stripe API integration would go here
+        $this->transactionId = 'stripe_' . uniqid();
+        return true;
+    }
+
+    public function getTransactionId(): string {
+        return $this->transactionId;
+    }
+}
+
+class PayPalPayment extends PaymentProcessor {
+    private string $paypalId;
+
+    public function process(): bool {
+        // PayPal API integration would go here
+        $this->paypalId = 'pp_' . bin2hex(random_bytes(8));
+        return true;
+    }
+
+    public function getTransactionId(): string {
+        return $this->paypalId;
+    }
+}
+
+// Cannot do: new PaymentProcessor(100);  // Error!
+
+$stripe = new StripePayment(99.99);
+echo $stripe->getReceipt();  // Transaction stripe_xxx: $99.99
+
+$paypal = new PayPalPayment(49.99);
+echo $paypal->getReceipt();  // Transaction pp_xxx: $49.99</code></pre>
+                </div>
+
+                <div class="info-box info">
+                    <div class="info-box-title">When to Use Abstract Classes</div>
+                    <p>Use abstract classes when you have shared implementation code AND want to force child classes to implement specific methods. If you only need to define a contract without shared code, use an interface.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 2.3: Interfaces -->
+        <div class="lesson" id="lesson-3">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-2" data-lesson="lesson-3"></div>
+                <h2>Lesson 2.3: Interfaces</h2>
+            </div>
+            <div class="lesson-content">
+                <p>Interfaces define a contract - a set of methods a class must implement. Unlike abstract classes, interfaces can't contain implementation, but a class can implement multiple interfaces.</p>
+
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">interface Renderable {
+    public function render(): string;
+}
+
+interface Cacheable {
+    public function getCacheKey(): string;
+    public function getCacheTTL(): int;
+}
+
+interface Jsonable {
+    public function toJson(): string;
+}
+
+// A class can implement multiple interfaces
+class BlogPost implements Renderable, Cacheable, Jsonable {
+    public function __construct(
+        private string $title,
+        private string $content,
+        private string $author
+    ) {}
+
+    public function render(): string {
+        return "<article>
+            <h1>{$this->title}</h1>
+            <p>By {$this->author}</p>
+            <div>{$this->content}</div>
+        </article>";
+    }
+
+    public function getCacheKey(): string {
+        return 'post_' . md5($this->title);
+    }
+
+    public function getCacheTTL(): int {
+        return 3600;  // 1 hour
+    }
+
+    public function toJson(): string {
+        return json_encode([
+            'title' => $this->title,
+            'content' => $this->content,
+            'author' => $this->author
+        ]);
+    }
+}</code></pre>
+                </div>
+
+                <h3>Programming to Interfaces</h3>
+                <p>Type hint against interfaces, not concrete classes. This allows flexibility:</p>
+
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">// Type hint against the interface
+function displayContent(Renderable $item): void {
+    echo $item->render();
+}
+
+function cacheItem(Cacheable $item, CacheService $cache): void {
+    $cache->set($item->getCacheKey(), $item, $item->getCacheTTL());
+}
+
+// Any class implementing Renderable can be passed
+$post = new BlogPost('Hello', 'Content here', 'John');
+displayContent($post);  // Works!
+
+// You could also have a Widget class implementing Renderable
+class Widget implements Renderable {
+    public function render(): string {
+        return '<div class="widget">Widget content</div>';
+    }
+}
+
+displayContent(new Widget());  // Also works!</code></pre>
+                </div>
+
+                <div class="info-box tip">
+                    <div class="info-box-title">Interface vs Abstract Class</div>
+                    <p><strong>Interface:</strong> Only method signatures, no implementation. Multiple inheritance allowed.<br>
+                    <strong>Abstract class:</strong> Can have implemented methods and properties. Single inheritance only.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 2.4: Traits -->
+        <div class="lesson" id="lesson-4">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-2" data-lesson="lesson-4"></div>
+                <h2>Lesson 2.4: Traits</h2>
+            </div>
+            <div class="lesson-content">
+                <p>Traits are a mechanism for code reuse. They allow you to share methods across multiple classes without inheritance.</p>
+
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">trait Timestampable {
+    private ?DateTime $createdAt = null;
+    private ?DateTime $updatedAt = null;
+
+    public function setCreatedAt(): void {
+        $this->createdAt = new DateTime();
+    }
+
+    public function setUpdatedAt(): void {
+        $this->updatedAt = new DateTime();
+    }
+
+    public function getCreatedAt(): ?DateTime {
+        return $this->createdAt;
+    }
+
+    public function getUpdatedAt(): ?DateTime {
+        return $this->updatedAt;
+    }
+}
+
+trait SoftDeletable {
+    private ?DateTime $deletedAt = null;
+
+    public function softDelete(): void {
+        $this->deletedAt = new DateTime();
+    }
+
+    public function restore(): void {
+        $this->deletedAt = null;
+    }
+
+    public function isDeleted(): bool {
+        return $this->deletedAt !== null;
+    }
+}
+
+trait HasUuid {
+    private string $uuid;
+
+    public function generateUuid(): void {
+        $this->uuid = sprintf(
+            '%04x%04x-%04x-%04x-%04x-%04x%04x%04x',
+            mt_rand(0, 0xffff), mt_rand(0, 0xffff),
+            mt_rand(0, 0xffff),
+            mt_rand(0, 0x0fff) | 0x4000,
+            mt_rand(0, 0x3fff) | 0x8000,
+            mt_rand(0, 0xffff), mt_rand(0, 0xffff), mt_rand(0, 0xffff)
+        );
+    }
+
+    public function getUuid(): string {
+        return $this->uuid;
+    }
+}
+
+// Use multiple traits in a class
+class Article {
+    use Timestampable, SoftDeletable, HasUuid;
+
+    public function __construct(private string $title) {
+        $this->generateUuid();
+        $this->setCreatedAt();
+    }
+
+    public function getTitle(): string {
+        return $this->title;
+    }
+}
+
+$article = new Article('My First Article');
+echo $article->getUuid();
+echo $article->getCreatedAt()->format('Y-m-d');
+
+$article->softDelete();
+var_dump($article->isDeleted());  // true</code></pre>
+                </div>
+
+                <div class="info-box warning">
+                    <div class="info-box-title">Use Traits Sparingly</div>
+                    <p>Traits are powerful but can lead to "spaghetti" code if overused. Prefer composition (injecting objects) over traits for complex behavior. Use traits for simple, stateless utilities.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 2.5: Static Methods and Properties -->
+        <div class="lesson" id="lesson-5">
+            <div class="lesson-header">
+                <div class="lesson-checkbox" data-module="module-2" data-lesson="lesson-5"></div>
+                <h2>Lesson 2.5: Static Methods and Properties</h2>
+            </div>
+            <div class="lesson-content">
+                <p>Static members belong to the class itself, not to any specific object instance. Access them with <code>::</code> instead of <code>-></code>.</p>
+
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">class Counter {
+    private static int $count = 0;
+
+    public static function increment(): void {
+        self::$count++;
+    }
+
+    public static function getCount(): int {
+        return self::$count;
+    }
+
+    public static function reset(): void {
+        self::$count = 0;
+    }
+}
+
+// No object needed - call on the class directly
+Counter::increment();
+Counter::increment();
+Counter::increment();
+echo Counter::getCount();  // 3
+
+Counter::reset();
+echo Counter::getCount();  // 0</code></pre>
+                </div>
+
+                <h3>Constants</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">class HttpStatus {
+    public const OK = 200;
+    public const CREATED = 201;
+    public const BAD_REQUEST = 400;
+    public const UNAUTHORIZED = 401;
+    public const NOT_FOUND = 404;
+    public const SERVER_ERROR = 500;
+
+    // Private constant - only usable within the class
+    private const MAX_REDIRECTS = 10;
+}
+
+http_response_code(HttpStatus::NOT_FOUND);
+echo HttpStatus::OK;  // 200</code></pre>
+                </div>
+
+                <h3><code>self::</code> vs <code>static::</code> (Late Static Binding)</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="language">PHP</span></div>
+                    <pre class="language-php><code class="language-php">class ParentClass {
+    public static function create(): static {
+        return new static();  // Late static binding
+    }
+
+    public static function createSelf(): self {
+        return new self();    // Always creates ParentClass
+    }
+}
+
+class ChildClass extends ParentClass {
+    public string $name = 'child';
+}
+
+$child = ChildClass::create();      // Returns ChildClass instance
+$parent = ChildClass::createSelf(); // Returns ParentClass instance
+
+var_dump($child instanceof ChildClass);   // true
+var_dump($parent instanceof ChildClass);  // false</code></pre>
+                </div>
+
+                <div class="info-box warning">
+                    <div class="info-box-title">When to Use Static</div>
+                    <p>Use static sparingly! Static methods are harder to test (can't mock them) and create hidden dependencies. Good uses: factory methods, utility functions, constants. Bad: hiding dependencies, global state.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Section -->
+        <div class="quiz-section">
+            <h3>Module 2 Quiz</h3>
+            <div class="quiz-question">
+                <p>1. What's the difference between an abstract class and an interface?</p>
+                <div class="quiz-options">
+                    <label class="quiz-option" data-correct="false">
+                        <input type="radio" name="q1">
+                        <span class="quiz-radio"></span>
+                        <span>There is no difference</span>
+                    </label>
+                    <label class="quiz-option" data-correct="true">
+                        <input type="radio" name="q1">
+                        <span class="quiz-radio"></span>
+                        <span>Abstract classes can have implementation; interfaces only define method signatures</span>
+                    </label>
+                    <label class="quiz-option" data-correct="false">
+                        <input type="radio" name="q1">
+                        <span class="quiz-radio"></span>
+                        <span>Interfaces can have properties; abstract classes cannot</span>
+                    </label>
+                </div>
+                <div class="quiz-feedback" data-explanation="Abstract classes can have both abstract and concrete (implemented) methods. Interfaces only declare method signatures that implementing classes must define."></div>
+                <button class="btn btn-primary btn-sm quiz-submit">Check Answer</button>
+            </div>
+
+            <div class="quiz-question">
+                <p>2. Which keyword is used to include a trait in a class?</p>
+                <div class="quiz-options">
+                    <label class="quiz-option" data-correct="false">
+                        <input type="radio" name="q2">
+                        <span class="quiz-radio"></span>
+                        <span>extends</span>
+                    </label>
+                    <label class="quiz-option" data-correct="false">
+                        <input type="radio" name="q2">
+                        <span class="quiz-radio"></span>
+                        <span>implements</span>
+                    </label>
+                    <label class="quiz-option" data-correct="true">
+                        <input type="radio" name="q2">
+                        <span class="quiz-radio"></span>
+                        <span>use</span>
+                    </label>
+                </div>
+                <div class="quiz-feedback" data-explanation="The 'use' keyword is used inside a class to include one or more traits. 'extends' is for inheritance, 'implements' is for interfaces."></div>
+                <button class="btn btn-primary btn-sm quiz-submit">Check Answer</button>
+            </div>
+        </div>
+
+        <!-- Notes Section -->
+        <div class="notes-section">
+            <h3>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+                Your Notes
+            </h3>
+            <textarea class="notes-textarea" data-module="module-2" placeholder="Take notes for this module..."></textarea>
+            <div class="notes-status"></div>
+        </div>
+
+        <!-- Module Navigation -->
+        <div class="module-nav">
+            <a href="module-1.html" class="module-nav-link prev">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                <div>
+                    <div class="label">Previous</div>
+                    <div class="title">OOP Fundamentals</div>
+                </div>
+            </a>
+            <a href="module-3.html" class="module-nav-link next">
+                <div>
+                    <div class="label">Next Module</div>
+                    <div class="title">Design Patterns</div>
+                </div>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p style="color: var(--text-muted);">PHP Excellence Learning Course</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-php.min.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/progress.js"></script>
+    <script src="../js/notes.js"></script>
+</body>
+</html>
